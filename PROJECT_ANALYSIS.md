@@ -1,15 +1,15 @@
-# RegistryAI: AI-Powered Document Verification System
+# RECTIF-AI: AI-Powered Property Compliance Engine (Delhi)
 ## Project Analysis & Detailed Documentation
 
 ### 1. Project Mission & Overview
-**RegistryAI** is a specialized AI-powered platform designed to automate the document verification process for property registration in India. The system replaces the slow, error-prone manual checking of legal documents with a high-speed, automated pipeline that detects fraud, inconsistencies, and missing information — processing a full document batch in under 5 seconds.
+**RECTIF-AI** is a specialized, production-grade AI platform designed to automate document verification and validation for property registration, custom-tailored for the Delhi Government's regulatory landscape. The system replaces slow, error-prone manual checking by processing document batches, extracting data, identifying fraud, and validating stamp duties and circle rates in seconds.
 
 ### 2. The Problem Statement
-Property transactions in India involve a multitude of documents (Aadhaar, PAN, Sale Deeds, Tax Receipts, etc.). Manual verification by officials is:
+Property transactions in Delhi involve multiple documents (Aadhaar, PAN, Sale Deeds, Tax Receipts, etc.). Manual verification is:
 - **Time-Consuming:** Processing a single application can take hours.
-- **Prone to Human Error:** Inconsistencies in names or numbers are easily missed.
+- **Prone to Human Error:** Inconsistencies in names or missing PAN-Aadhaar linkages are easily glossed over.
+- **Rule-Heavy:** Sub-registrars must manually verify if the correct Stamp Duty (4%, 5%, 6%) was paid based on gender and if the transaction meets the minimum Circle Rate for the property's assigned category (A-H).
 - **Vulnerable to Fraud:** Forged documents can be difficult to spot without cross-referencing multiple data points.
-- **Lacking Audit Trail:** No systematic record of verification decisions for accountability.
 
 ### 3. System Architecture
 
@@ -17,105 +17,87 @@ Property transactions in India involve a multitude of documents (Aadhaar, PAN, S
 - **Tech Stack:** Vanilla HTML5, CSS3, and JavaScript.
 - **Design Philosophy:** Modern, premium "Glassmorphic" aesthetic with a dark-themed monitoring layout.
 - **Key Features:**
-    - **Dynamic Upload Zone:** Supports drag-and-drop for multiple files (PDF, PNG, JPG, TIFF, BMP).
-    - **Real-time Pipeline Tracking:** A step-by-step progress bar visualizes the (Upload → Process → Verify → Report) stages.
-    - **Interactive Dashboard:** Displays extracted data, confidence scores, and validation flags per document.
-    - **Processing Time Badge:** Shows exactly how fast the AI pipeline processes documents.
+    - **Dynamic Upload Zone:** Supports drag-and-drop for multiple files.
+    - **Real-time Pipeline Tracking:** A step-by-step progress bar visualizes the stages.
+    - **Delhi Compliance Panel:** A dedicated UI section showing PASS/FAIL grades for specific registration rules.
+    - **AI Chatbot (Gemini):** An integrated assistant knowledgeable about Delhi's DORIS portal and local registration rules.
+    - **Interactive Dashboard:** Displays extracted data, confidence scores, and validation flags.
     - **PDF Report Download:** One-click download button generates a branded verification report.
-    - **Session History:** Clickable list of past verification sessions with status indicators.
-    - **New Session Reset:** Quick-start button to begin a fresh verification without reloading.
-    - **Document Checklist:** Interactive checklist tracking which required document types have been uploaded.
 
 #### B. Backend (The Processing Engine)
 - **Tech Stack:** Python 3.10+, FastAPI (Asynchronous Framework), Uvicorn.
 - **Database:** SQLite (Local, zero-config) for privacy and speed.
-- **Structure:** Modular design with separate handlers for OCR, Classification, Extraction, Validation, Reporting, and PDF Generation.
+- **Structure:** Modular design with handlers for OCR, Classification, Extraction, Validation, Compliance Tracking, Reporting, and PDF Generation.
 
 ### 4. The AI Document Pipeline
-The core of RegistryAI is its 5-stage processing pipeline:
+The core of RECTIF-AI is its 6-stage processing pipeline:
 
 #### Stage 1: Intelligent OCR (Optical Character Recognition)
-Located in `backend/modules/ocr_engine.py`, this module:
-- Converts PDFs to high-resolution images.
-- Applies **Image Preprocessing**: Converts to grayscale, enhances contrast, and sharpens text to improve accuracy.
+Located in `backend/modules/ocr_engine.py`.
+- Applies **Image Preprocessing**: Converts to grayscale, enhances contrast, and sharpens text.
 - Uses **EasyOCR** (Primary) and **Tesseract** (Fallback) to extract raw text content.
-- Smart OCR text cleaning that fixes contextual character errors without destroying numeric data.
 
-#### Stage 2: Contextual Classification
-Located in `backend/modules/classifier.py`, this stage:
-- Analyzes the raw text for specific legal keywords using weighted scoring.
-- Identifies **8 document types**: Aadhaar, PAN Card, Sale Deed, Encumbrance Certificate, Property Tax Receipt, Passport, Voter ID, Khata Certificate.
-- Uses regex ID pattern matching (e.g., Aadhaar format `XXXX XXXX XXXX`, PAN format `ABCDE1234F`).
-- Assigns a confidence score to the classification.
+#### Stage 2: Contextual Classification (Trained via Synthetic Data)
+Located in `backend/modules/classifier.py`.
+- **Learned Patterns:** Uses `learned_patterns.json` generated by training on synthetic documents (`generate_training_data.py`).
+- Identifies **8 document types** (Aadhaar, PAN Card, Sale Deed, etc.).
+- Uses regex ID pattern matching.
 
 #### Stage 3: Structured Data Extraction
-Located in `backend/modules/extractor.py`, this stage deploys **8 specialized extractors**:
-
-| Document Type | Fields Extracted |
-| :--- | :--- |
-| Aadhaar Card | Name, Aadhaar Number, DOB, Gender, Address |
-| PAN Card | Name, PAN Number, DOB, Father's Name |
-| Sale Deed | Buyer Name, Seller Name, Property Address, Sale Amount, Date |
-| Encumbrance Certificate | Owner Name, Property Description, Period, Status |
-| Property Tax Receipt | Owner Name, Property ID, Amount, Period, Payment Date |
-| Passport | Name, Passport Number, DOB, Nationality, Address |
-| Voter ID | Name, Voter ID Number, DOB, Address, Father's Name |
-| Khata Certificate | Owner Name, Property Number, Address, Area |
-
-Each extractor uses targeted regex heuristics and keyword-anchor matching to locate critical data points. Missing required fields are tracked and reported.
+Located in `backend/modules/extractor.py`. Uses targeted regex heuristics to extract fields like Name, PAN, Aadhaar Number, Sale Amount, etc.
 
 #### Stage 4: Cross-Document Validation Engine
-Located in `backend/modules/validator.py`, this is the "intelligence" of the system. It performs **6 types of cross-checks**:
+Located in `backend/modules/validator.py`. Performs 6 types of cross-checks:
+1. **Missing Field Detection:** Flags required fields that OCR couldn't find.
+2. **Identity Name Matching:** Uses fuzzy string matching to ensure name consistency.
+3. **DOB Consistency:** Verifies Date of Birth matches across all IDs.
+4. **Sale Deed Verification:** Confirms identity matches the buyer/seller on the Deed.
+5. **Owner Name Cross-Check:** Validates property documents list the same owner.
+6. **Encumbrance Status Warning:** Flags existing liens or mortgages.
 
-1. **Missing Field Detection (Single-Doc):** Flags any required fields that OCR/extraction couldn't find.
-2. **Identity Name Matching (Cross-Doc):** Uses fuzzy string matching to ensure name consistency across all documents (e.g., "Rajesh Kumar" on Aadhaar matches "Rajesh K." on Sale Deed).
-3. **DOB Consistency (Cross-Doc):** Verifies Date of Birth matches across Aadhaar, PAN, Passport, and Voter ID.
-4. **Sale Deed Buyer/Seller Verification:** Confirms the identity document holder is actually the buyer or seller named on the Sale Deed.
-5. **Owner Name Cross-Check:** Validates property documents (Encumbrance, Property Tax, Khata) list the same owner as the identity documents.
-6. **Encumbrance Status Warning:** Flags encumbrance certificates that indicate existing liens or mortgages as critical issues.
+#### Stage 5: Delhi Government Compliance Checker
+Located in `backend/modules/compliance_checker.py`.
+Validates documents strictly against the `delhi_govt_guidelines.json` database:
+- **Aadhaar/PAN linkage:** Ensures both are present.
+- **Stamp Duty Calculations:** Ensures the stated stamp duty is realistic for Delhi rules.
+- **Circle Rate Categories:** Checks for A-H circle rate mentions in Sale Deeds.
+- **Date Check:** Flags documents that are expired or too old for current registration norms.
 
-#### Stage 5: Reporting & Decision Output
-Located in `backend/modules/reporter.py` and `backend/modules/pdf_generator.py`:
-- Calculates a mathematical **Verification Score** (0-100%) by combining OCR confidence with flag severity penalties.
-- Determines final status: `APPROVED` (score ≥ 80, no critical flags), `REVIEW_REQUIRED` (medium issues detected), or `REJECTED` (critical fraud flags).
-- **Persists reports to the database** for future retrieval and audit trail.
-- **Generates branded PDF reports** with document details, flag tables, verdict, and audit information.
+#### Stage 6: Reporting & KYC Health Scoring
+Located in `backend/modules/health_scorer.py` and `reporter.py`.
+- Generates a **KYC Health Score** by grading the *quality* and *completeness* of the *provided* documents without arbitrarily penalizing users for missing optional files.
+- Generates branded **PDF reports** with document details, flag tables, compliance audits, and verdicts.
 
-### 5. API Reference
+### 5. Synthetic Data Generation & Training Pipeline
+To solve the "cold start" and PII privacy problems, RECTIF-AI includes:
+1. **`generate_training_data.py`**: A generator script utilizing the Python Imaging Library (PIL) to generate hundreds of high-fidelity, ultra-realistic fake Indian documents (Aadhaar, PAN, Passports, Sale Deeds).
+2. **`train_on_kaggle_data.py`**: A dedicated training script that runs the synthetic documents through the OCR engine to "learn" the distinct keyword combinations of an Indian credential, saving the knowledge to `learned_patterns.json`.
+
+### 6. API Reference
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/session/create` | Create a new verification session |
-| `POST` | `/api/upload-multiple/{session_id}` | Upload multiple documents to a session |
-| `POST` | `/api/verify/{session_id}` | Run the full 5-stage verification pipeline |
+| `POST` | `/api/upload-multiple/{session_id}` | Upload multiple documents |
+| `POST` | `/api/verify/{session_id}` | Run the full 6-stage verification pipeline |
+| `GET` | `/api/delhi-guidelines` | Fetch the official Delhi compliance rules |
 | `GET` | `/api/sessions` | List all past verification sessions |
 | `GET` | `/api/session/{session_id}/report` | Retrieve stored JSON report |
 | `GET` | `/api/report/{session_id}/pdf` | Download branded PDF verification report |
-
-### 6. Data Schema & Persistence
-The system uses a robust SQLite schema:
-- `documents`: Metadata about uploaded files (filename, path, type, size, timestamps).
-- `ocr_results`: Raw text output and OCR engine confidence scores.
-- `classifications`: Predicted document types with confidence levels.
-- `extracted_data`: Structured key-value field pairs (JSON format).
-- `validation_flags`: Specific issues found during cross-checks with severity levels.
-- `reports`: Final session summaries with JSON report data and overall status.
+| `POST` | `/chat` | Chat with the Gemini AI Assistant |
 
 ### 7. Technical Innovations
-1. **Privacy-First:** All processing is done locally; no sensitive legal documents are sent to external cloud APIs.
-2. **Hybrid OCR:** Combines the deep-learning power of EasyOCR with the speed of Tesseract.
-3. **Fuzzy Logic Validation:** Accounts for common transcription errors or variations in Indian name formatting.
-4. **Smart OCR Cleaning:** Context-aware character replacement that fixes OCR errors without destroying numeric data like Aadhaar and PAN numbers.
-5. **Full Audit Trail:** Every verification session is timestamped, persisted, and exportable as a branded PDF.
-6. **Processing Time Tracking:** Pipeline measures and displays exact processing duration for SLA compliance.
+1. **Delhi-Specific Logic:** Programmatically embeds sub-registrar logic into the verification cycle.
+2. **Privacy-First Synthetic Training:** Replaces the need for real PII during the ML training phase by generating custom, localized mock documents.
+3. **Hybrid OCR:** Combines the deep-learning power of EasyOCR with the speed of Tesseract.
+4. **Fuzzy Logic Validation:** Accounts for common transcription errors or variations in Indian name formatting.
+5. **Contextual AI Bot:** Chatbot prompt is injected with Delhi registration portals (DORIS/SRAMS) and specific legal parameters to guide the user.
 
 ### 8. Future Roadmap
 - **Deep Learning Biometrics:** Comparing photos on ID cards.
 - **Blockchain Integration:** Logging registration hashes for tamper-proof records.
-- **Multi-lingual Support:** Extending OCR for regional Indian languages (Hindi, Kannada, Tamil, etc.).
+- **Multi-lingual Support:** Extending OCR for regional Indian languages (Hindi, Punjabi).
 - **Batch Processing:** Support for uploading dozens of applications simultaneously.
-- **Role-Based Access:** Admin dashboard for supervisors with aggregate analytics.
 
 ---
-*Document produced by RegistryAI Analysis Engine.*
-
+*Document produced by RECTIF-AI Analysis Engine.*
