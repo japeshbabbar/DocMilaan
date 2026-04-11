@@ -92,8 +92,12 @@ def _ocr_with_easyocr(image_path: str) -> dict:
             "confidence": round(avg_confidence, 4),
             "engine": "easyocr",
             "details": [
-                {"text": text, "confidence": round(conf, 4)}
-                for (_, text, conf) in results
+                {
+                    "text": text, 
+                    "confidence": round(float(conf), 4),
+                    "bbox": [[int(coord[0]), int(coord[1])] for coord in bbox]
+                }
+                for (bbox, text, conf) in results
             ],
         }
 

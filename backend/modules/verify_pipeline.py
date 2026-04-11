@@ -94,6 +94,7 @@ def run_verification(session_id: str, file_paths: list[str]) -> dict:
                 "fields": fields,
                 "missing_fields": missing_fields,
                 "fraud_analysis": fraud_result,
+                "ocr_details": ocr_res.get("details", []),
             })
             
         except Exception as e:

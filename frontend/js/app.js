@@ -217,6 +217,7 @@ function setActiveStep(step) {
 
 // ─── Display Results ───────────────────────────────────
 function displayResults(data) {
+    window.currentReportData = data; // Save for modal
     resultsSection.style.display = "block";
     resultsSection.scrollIntoView({ behavior: "smooth" });
 
@@ -287,6 +288,7 @@ function displayResults(data) {
                     <div class="result-header">
                         <span class="result-title">📄 ID: ${result.document_id} — <strong>${docType}</strong> 
                             <a href="#" class="override-link" data-doc-id="${result.document_id}" style="font-size: 0.75rem; color: var(--accent); margin-left: 8px;">(Override)</a>
+                            <button class="btn btn-secondary preview-btn" data-doc-id="${result.document_id}" style="margin-left: 12px; padding: 4px 8px; font-size: 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer; color: #fff;">👁️ View Highlights</button>
                         </span>
                         <div class="result-meta">
                             ${fraudBadgeHtml}
@@ -785,3 +787,148 @@ document.getElementById("lang-toggle").addEventListener("click", () => {
     currentLang = currentLang === "en" ? "hi" : "en";
     document.getElementById("lang-toggle").textContent = currentLang === "en" ? "🌐 EN" : "🌐 HI";
 });
+
+// ═══════════════════════════════════════════════════════════
+//  FEATURE 2: VISUAL MISMATCH HIGHLIGHTING
+// ═══════════════════════════════════════════════════════════
+const previewModal = document.getElementById("preview-modal");
+const previewCloseBtn = document.getElementById("modal-close");
+const previewImage = document.getElementById("preview-image");
+const previewOverlay = document.getElementById("preview-overlay");
+
+if (previewCloseBtn) {
+    previewCloseBtn.addEventListener("click", () => {
+        previewModal.style.display = "none";
+    });
+}
+
+function normalizeStr(s) {
+    return (s || "").toString().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("preview-btn")) {
+        e.preventDefault();
+        const docId = e.target.dataset.docId;
+        openDocumentPreview(docId);
+    }
+});
+
+function openDocumentPreview(docId) {
+    if (!window.currentReportData || !window.currentReportData.documents) return;
+    
+    const docData = window.currentReportData.documents.find(d => d.document_id === docId);
+    if (!docData) return;
+    
+    const fileObj = selectedFiles.find(f => f.name === docId);
+    if (!fileObj) {
+        alert("Original image file not found in memory. Please re-upload.");
+        return;
+    }
+    
+    const objectUrl = URL.createObjectURL(fileObj);
+    previewImage.src = objectUrl;
+    previewOverlay.innerHTML = "";
+    previewModal.style.display = "flex";
+    
+    previewImage.onload = () => {
+        const renderBoxes = () => {
+            previewOverlay.innerHTML = "";
+            const ocrDetails = docData.ocr_details || [];
+            if (!ocrDetails.length) return;
+            
+            const natW = previewImage.naturalWidth;
+            const natH = previewImage.naturalHeight;
+            const dispW = previewImage.clientWidth;
+            const dispH = previewImage.clientHeight;
+            
+            const scaleX = dispW / natW;
+            const scaleY = dispH / natH;
+            
+            const containerW = previewImage.parentElement.clientWidth;
+            const containerH = previewImage.parentElement.clientHeight;
+            
+            const offsetX = previewImage.offsetLeft;
+            const offsetY = previewImage.offsetTop;
+
+            const flags = window.currentReportData.flags || [];
+            const fieldsWithFlags = flags
+                .filter(f => f.documents_involved && f.documents_involved.includes(docId))
+                .map(f => ({ field: f.field, severity: f.severity, message: f.message }));
+                
+            let fieldsToCheck = Object.values(docData.fields || {}).map(f => normalizeStr(f));
+            
+            ocrDetails.forEach(detail => {
+                if (!detail.bbox || detail.bbox.length !== 4) return;
+                
+                const boxText = normalizeStr(detail.text);
+                if (boxText.length < 3) return; 
+                
+                let colorClass = "";
+                let titleMsg = `OCR: ${detail.text} (Conf: ${Math.round(detail.confidence*100)}%)`;
+                
+                let isExtracted = false;
+                for (let fval of fieldsToCheck) {
+                    if (boxText.includes(fval) || fval.includes(boxText)) {
+                        isExtracted = true;
+                        break;
+                    }
+                }
+                
+                let isFlagged = false;
+                for (let flag of fieldsWithFlags) {
+                    const fieldVal = normalizeStr(docData.fields[flag.field]);
+                    if (fieldVal && (boxText.includes(fieldVal) || fieldVal.includes(boxText))) {
+                        isFlagged = true;
+                        titleMsg += `\n[FLAG] ${flag.message}`;
+                        break;
+                    }
+                }
+                
+                if (isFlagged) {
+                    colorClass = "box-red"; 
+                } else if (detail.confidence < 0.70) {
+                    colorClass = "box-yellow";
+                } else if (isExtracted) {
+                    colorClass = "box-green";
+                } else {
+                    return; // Ignore non-relevant text
+                }
+                
+                const xMin = detail.bbox[0][0];
+                const yMin = detail.bbox[0][1];
+                const xMax = detail.bbox[2][0];
+                const yMax = detail.bbox[2][1];
+                
+                const left = (xMin * scaleX) + offsetX;
+                const top = (yMin * scaleY) + offsetY;
+                const width = ((xMax - xMin) * scaleX);
+                const height = ((yMax - yMin) * scaleY);
+                
+                const div = document.createElement("div");
+                div.style.position = "absolute";
+                div.style.left = `${left}px`;
+                div.style.top = `${top}px`;
+                div.style.width = `${width}px`;
+                div.style.height = `${height}px`;
+                div.title = titleMsg;
+                
+                if (colorClass === "box-red") {
+                    div.style.border = "3px solid #ef4444";
+                    div.style.backgroundColor = "rgba(239, 68, 68, 0.3)";
+                    div.style.boxShadow = "0 0 10px rgba(239, 68, 68, 0.5)";
+                } else if (colorClass === "box-green") {
+                    div.style.border = "3px solid #10b981";
+                    div.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
+                } else if (colorClass === "box-yellow") {
+                    div.style.border = "3px solid #f59e0b";
+                    div.style.backgroundColor = "rgba(245, 158, 11, 0.2)";
+                }
+                
+                previewOverlay.appendChild(div);
+            });
+        };
+        
+        renderBoxes();
+    };
+}
