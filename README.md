@@ -1,131 +1,98 @@
-# 🏛️ RECTIF-AI — AI Document Verification Engine
+# 🏛️ RegistryAI 
 
-**An intelligent, automated document verification engine built to combat fraud, validate Delhi Government stamp duty compliance, and accelerate Property Registration across India.**
+> **We're on a mission to stop property fraud and eliminate the endless paperwork of property registration in India.**
 
-RegistryAI completely automates the manual verification of legal and identity documents. By leveraging advanced OCR, Fuzzy String Matching, and a multi-layered Rules Engine, RegistryAI processes batches of documents, cross-checks their facts, validates them against official registration guidelines, and provides dynamic KYC health scoring.
+Hey there! Welcome to **RegistryAI**, our hackathon project built with ❤️ for **Devcation Hack 'N' Solve 2026**. 
 
----
+If you've ever bought or registered a property in India (or know someone who has), you know the headache. You're handing over stacks of Aadhaar cards, PAN cards, Khata certificates, and Sale Deeds. A sub-registrar then has to spend hours squinting at these papers, making sure the names match, the dates make sense, and the Stamp Duties are properly calculated according to complex local guidelines. It's slow, it's exhausting, and it leaves a massive loophole for fraudulent documents to slip through.
 
-## 🎯 Features
+**So, we automated it.**
 
-*   **⚡ Zero-Touch Verification Pipeline**: Upload a batch of documents and let the AI orchestrate the entire flow: `OCR` → `Classification` → `Extraction` → `Validation` → `Reporting`.
-*   **⚖️ Delhi Govt Compliance Engine**: Validates uploaded property documents against official Delhi revenue guidelines:
-    *   Verifies minimum Stamp Duty percentages.
-    *   Checks Circle Rate category mappings (A-H) for Sale Deeds.
-    *   Ensures PAN and Aadhaar linkages are present for transactions.
-*   **🩺 KYC Health Scorer**: Dynamically analyzes the quality, completeness, and clarity of the submitted document payload without arbitrarily penalizing users for missing optional files.
-*   **🤖 Context-Aware AI Chatbot**: Includes a Gemini-powered virtual assistant with deep domain knowledge of the Delhi DORIS portal, SRAMS queries, and sub-registrar procedures.
-*   **🛡️ Multi-Document Fraud Engine**: It doesn't just read documents; it cross-checks them:
-    *   Finds Name mismatches using Fuzzy Logic.
-    *   Verifies Date of Birth consistency across all supplied IDs.
-    *   Guarantees the identity matches explicitly with the Buyer/Seller listed on the Sale Deed.
-*   **📸 Synthetic Data Generator & Custom OCR Training**: Includes an in-house synthetic document generator to create high-fidelity, privacy-safe Indian documents (Aadhaar, PAN, Sale Deeds) to train the classification engine without touching real PII.
-*   **📥 Downloadable PDF Report**: Generate a branded, professional PDF verification report with document details, validation flags, verdict, and audit trail.
-*   **✨ Beautiful UI**: A stunning, animated, dark-mode glassmorphic dashboard that maps the API results directly into an interactive checklist and compliance panel.
+RegistryAI is a smart verification pipeline. You toss a batch of documents at it, and within seconds, it reads the text, cross-references the identities, checks the math against Delhi's official Circle Rates, and hands you back a clean, dynamic health score. 
 
 ---
 
-## 📄 Supported Documents (8 Types)
+## ✨ What makes it cool?
 
-| Document | Fields Extracted |
-| :--- | :--- |
-| **Aadhaar Card** | Name, Aadhaar Number, DOB, Gender, Address |
-| **PAN Card** | Name, PAN Number, DOB, Father's Name |
-| **Sale Deed** | Buyer Name, Seller Name, Property Address, Sale Amount, Date |
-| **Encumbrance Certificate** | Owner Name, Property Description, Period, Status |
-| **Property Tax Receipt** | Owner Name, Property ID, Amount, Period, Payment Date |
-| **Passport** | Name, Passport Number, DOB, Nationality, Address |
-| **Voter ID** | Name, Voter ID Number, DOB, Address, Father's Name |
-| **Khata Certificate** | Owner Name, Property Number, Address, Area |
-
----
-
-## 🛠️ Architecture & Tech Stack
-
-| Component | Technology | Description |
-| :--- | :--- | :--- |
-| **Backend API** | `Python`, `FastAPI` | High-performance async REST API. |
-| **Frontend UI** | `HTML5`, `Vanilla JS`, `CSS3` | Zero-dependency, responsive, glassmorphic dashboard. |
-| **OCR Engine** | `EasyOCR`, `PyTesseract`, `pdf2image` | Deep-learning based text extraction. |
-| **Classifier** | `Custom Keywords` | Trained locally using synthetically generated data batches. |
-| **Validation Engine** | `Fuzzy String Matching` | Levenshtein-distance logic for identity verification. |
-| **AI Assistant** | `Google Gemini API` | Intelligent query routing and user assistance. |
-| **Database** | `SQLite` | Lightweight, zero-config local storage for sessions. |
+* **⚡ Zero-Touch Verification:** Just drag and drop. Our pipeline handles the entire journey: `OCR` → `Classification` → `Extraction` → `Validation` → `Reporting`.
+* **⚖️ Built for Delhi:** We baked the official Delhi Government revenue guidelines straight into the AI. It actively verifies Stamp Duty percentages and A-H Circle Rate mappings.
+* **🕵️‍♂️ Multi-Document Fraud Engine:** It doesn't just read documents in isolation; it plays detective. 
+  * *Did the fuzzy string matcher flag a typo between the Aadhaar name and the PAN name?* 
+  * *Does the Date of Birth match across all provided IDs?* 
+  * *Is the guy trying to sell the property actually the documented owner?*
+* **🤖 Meet the Gemini Assistant:** Got stuck on a local registration rule? Our integrated Chatbot is deeply knowledgeable about the Delhi DORIS portal and SRAMS queries to guide you out.
+* **📸 We Generated Our Own Training Data:** Getting real PII (Personally Identifiable Information) for an ML model is a privacy nightmare. So, we built a script that dynamically generates high-fidelity, heavily augmented fake Indian documents to train our OCR on the fly!
+* **🩺 KYC Health Scorer:** A clean UI gauge that grades the quality and completeness of your submitted stack, without aggressively penalizing you for missing optional files.
 
 ---
 
-## 🚀 Quick Start Guide
+## 🛠️ How we built it
 
-### 1. Requirements
-*   Python 3.10+
-*   Set your `GEMINI_API_KEY` in your environment variables.
+We wanted this to be lightning fast and completely localized, so here is our tech stack:
 
-### 2. Installation
-Clone the repository and install the backend dependencies:
+*   **The Brain (Backend):** Built on `Python` and `FastAPI` for async speed. 
+*   **The Eyes (OCR):** A hybrid engine utilizing `EasyOCR` (Deep Learning) with a fallback to `PyTesseract`.
+*   **The Logic (Validation):** Custom Levenshtein-distance fuzzy string matching paired with structured dictionary-anchored regex heuristics.
+*   **The Look (Frontend):** Sleek, zero-dependency `Vanilla JS` and `HTML5/CSS3` because we love a fast, glassmorphic dark-mode dashboard.
+*   **The Storage:** `SQLite` to keep everything local and private. Zero cloud uploads of sensitive data.
+
+---
+
+## 🚀 Want to try it? Let's go!
+
+### Step 1: Prep the environment
+You'll need Python 3.10+ and your `GEMINI_API_KEY` exported in your environment variables.
+
 ```bash
-# Create a virtual environment (recommended)
+# Clone the repo and set up your virtual environment
 python -m venv venv
 venv\Scripts\activate   # On Windows
 source venv/bin/activate # On Mac/Linux
 
-# Install all packages
+# Install the heavy lifters
 pip install -r backend/requirements.txt
 ```
 
-### 3. Generate Training Data & Train the Classifier
-Before testing, generate the synthetic training data and prime the OCR classifier so it knows what real Indian documents look like:
+### Step 2: Generate the Fake Data & Train the OCR
+Before testing, let's create our synthetic data so the OCR knows what it's looking at. This ensures we aren't violating anyone's privacy!
+
 ```bash
 cd backend
 
-# Generate 25 synthetic images for each document type (Aadhaar, PAN, etc.)
+# Create highly augmented, fake Aadhaar/PAN images for the ML engine
 python generate_training_data.py 25
 
-# Train the OCR classifier on the generated data
+# Let the classifier "learn" the structure of the documents
 python train_on_kaggle_data.py --train
 ```
 
-### 4. Run the System
-Because we mounted the frontend directly into the FastAPI server, you only need to run a single command to bring the entire system online:
+### Step 3: Run the Engine
+Our frontend is served directly through FastAPI, so you just need one command:
+
 ```bash
 python app.py
 ```
+> Go to **`http://localhost:8000/`** in your browser. Welcome to the dashboard!
 
-*The system will launch at `http://localhost:8000/`. The backend API and the Frontend Dashboard are served simultaneously!*
-
-### 5. Testing the Engine
-You can use the high-quality synthetic images created in `backend/data/training/` to test the system or provide your real files.
-1. Open `http://localhost:8000/`.
-2. Drag images from the `backend/data/test`, or the `training` folders into the drop-zone.
-3. Click **Upload & Verify** and watch the compliance engine and OCR cross-check the documents live!
-
----
-
-## 🧠 How the Pipeline Works
-
-The master pipeline (`verify_pipeline.py`) processes batches in 6 sequential stages:
-
-1.  **OCR (`ocr_engine.py`)**: Applies robust preprocessing before executing the OCR model to pull raw text.
-2.  **Classifier (`classifier.py`)**: Relies on `learned_patterns.json` generated by our training script to detect documents with extreme accuracy matching.
-3.  **Extractor (`extractor.py`)**: Knowing the document type, it deploys targeted regex heuristics to extract structured fields (`buyer_name`, `dob`, `aadhaar_number`).
-4.  **Validator (`validator.py`)**: Establishes an Identity Baseline and cross-checks every other document against it for logic faults or fraud.
-5.  **Compliance Checker (`compliance_checker.py`)**: Verifies the documents strictly against the `delhi_govt_guidelines.json` database.
-6.  **Reporter (`reporter.py`)**: Calculates the mathematical `verification_score`, generates visual health statuses, and outputs a downloadable PDF audit trail.
+### Step 4: Break it!
+1. Grab some of the synthetic images you just generated from the `backend/data/dataset/classification/...` or `mismatch_detection` folders.
+2. Drag them into the upload zone.
+3. Click **Upload & Verify**.
+4. Watch the pipeline extract the text and logically validate everything right before your eyes. Try intentionally dropping a fake PAN card with a misspelled name and watch the Fraud Engine catch it!
 
 ---
 
-## 📡 API Endpoints
+## 🧠 The 6-Stage Pipeline (Under the Hood)
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/session/create` | Create a new verification session |
-| `POST` | `/api/upload-multiple/{session_id}` | Upload multiple documents |
-| `POST` | `/api/verify/{session_id}` | Run the full verification pipeline |
-| `GET` | `/api/delhi-guidelines` | Fetch the official Delhi compliance rules |
-| `GET` | `/api/sessions` | List all past verification sessions |
-| `GET` | `/api/session/{session_id}/report` | Retrieve stored JSON report |
-| `GET` | `/api/report/{session_id}/pdf` | Download PDF verification report |
-| `POST` | `/chat` | Chat with the Gemini AI Assistant |
+Whenever you click "Verify", the backend triggers `verify_pipeline.py`, which is basically a 6-part relay race:
+
+1.  **OCR (`ocr_engine.py`)**: Runs image preprocessing before ripping the raw text out of the document.
+2.  **Classifier (`classifier.py`)**: Uses the `learned_patterns.json` you trained earlier to perfectly identify if a document is an Aadhaar, PAN, or Sale Deed.
+3.  **Extractor (`extractor.py`)**: Uses highly targeted regex to gracefully parse out the structured data (`buyer_name`, `dob`, etc.).
+4.  **Validator (`validator.py`)**: Gathers all the extracted data, establishes an "Identity Baseline", and aggressively cross-checks every other document against it.
+5.  **Compliance Checker (`compliance_checker.py`)**: Ensures the documents comply with the `delhi_govt_guidelines.json` rulebook.
+6.  **Reporter (`reporter.py`)**: Crunches the math to give you a definitive `verification_score` and exports a beautiful PDF audit trail.
 
 ---
 
-### Built with ❤️ for the Devcation Hack 'N' Solve 2026
+*Built by the RegistryAI Team. Sleep is temporary, but good code is forever.*
