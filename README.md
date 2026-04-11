@@ -1,4 +1,4 @@
-# 🏛️ RegistryAI — AI Property Compliance & Document Verification Engine
+# 🏛️ RECTIF-AI — AI Document Verification Engine
 
 **An intelligent, automated document verification engine built to combat fraud, validate Delhi Government stamp duty compliance, and accelerate Property Registration across India.**
 

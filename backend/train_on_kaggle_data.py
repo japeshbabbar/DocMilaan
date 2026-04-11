@@ -31,7 +31,7 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-TRAINING_DATA_DIR = Path("data/training")
+TRAINING_DATA_DIR = Path("data/dataset/classification/train")
 DATASETS_DIR = Path("data/kaggle_raw")
 
 # Known Kaggle datasets for Indian documents
