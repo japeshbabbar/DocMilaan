@@ -1,0 +1,28 @@
+# VIHAN 2.0 — Git Ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+venv/
+.env
+
+# Uploads (user documents — sensitive)
+backend/uploads/
+
+# Database
+database/*.db
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

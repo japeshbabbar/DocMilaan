@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RECTIF-AI — AI-Powered Document Verification & Correction Platform for India">
+    <title>RECTIF-AI — Document Verification & Correction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- ─── Background Animation ─── -->
+    <div class="bg-grid"></div>
+
+    <!-- ─── Header ─── -->
+    <header id="main-header">
+        <div class="header-left">
+            <div class="logo-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+            </div>
+            <div>
+                <h1>RECTIF-AI</h1>
+                <p class="tagline">AI-Powered Document Verification & Correction</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="lang-toggle" id="lang-toggle" title="Switch Language">🌐 EN</button>
+            <div class="status-badge" id="server-status">
+                <span class="status-dot"></span>
+                <span>Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ─── Main Content ─── -->
+    <main>
+        <!-- ─── Step Indicator ─── -->
+        <div class="steps-bar">
+            <div class="step active" id="step-1-indicator">
+                <div class="step-num">1</div>
+                <span>Upload</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step-2-indicator">
+                <div class="step-num">2</div>
+                <span>Process</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step-3-indicator">
+                <div class="step-num">3</div>
+                <span>Verify</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step-4-indicator">
+                <div class="step-num">4</div>
+                <span>Report</span>
+            </div>
+        </div>
+
+        <!-- ─── Upload Section ─── -->
+        <section id="upload-section" class="card">
+            <h2>📄 Upload Documents</h2>
+            <p class="card-desc">Upload government documents (Aadhaar, PAN, Passport, Sale Deed, etc.) for AI-powered verification & correction guidance.</p>
+
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <p class="upload-text">Drag & drop files here or <span class="browse-link">browse</span></p>
+                <p class="upload-hint">Supports PDF, PNG, JPG, TIFF, BMP • Max 10MB per file</p>
+                <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp" hidden>
+            </div>
+
+            <!-- File List -->
+            <div class="file-list" id="file-list"></div>
+
+            <!-- Action Buttons -->
+            <div class="actions" id="upload-actions" style="display:none;">
+                <button class="btn btn-secondary" id="clear-btn">✕ Clear All</button>
+                <button class="btn btn-primary" id="upload-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Upload & Verify
+                </button>
+            </div>
+        </section>
+
+        <!-- ─── Results Section (hidden initially) ─── -->
+        <section id="results-section" class="card" style="display:none;">
+            <div class="results-header-row">
+                <div>
+                    <h2>🔍 Verification Results</h2>
+                    <p class="card-desc">AI analysis with correction guidance.</p>
+                </div>
+                <div class="results-actions">
+                    <span class="processing-time-badge" id="processing-time" style="display:none;">
+                        ⚡ <span id="processing-time-value">—</span>
+                    </span>
+                    <button class="btn btn-download" id="download-pdf-btn" style="display:none;" title="Download PDF Report">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Download PDF
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="new-session-btn" title="Start New Session">
+                        + New Session
+                    </button>
+                </div>
+            </div>
+
+            <!-- ─── KYC Health Score Gauge ─── -->
+            <div class="health-score-container" id="health-score-container" style="display:none;">
+                <div class="health-gauge">
+                    <svg viewBox="0 0 200 200" class="gauge-svg">
+                        <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14"/>
+                        <circle cx="100" cy="100" r="85" fill="none" stroke-width="14" stroke-linecap="round"
+                            class="gauge-arc" id="gauge-arc"
+                            stroke-dasharray="534" stroke-dashoffset="534"
+                            transform="rotate(-90 100 100)"/>
+                    </svg>
+                    <div class="gauge-center">
+                        <div class="gauge-score" id="gauge-score">0</div>
+                        <div class="gauge-grade" id="gauge-grade">—</div>
+                        <div class="gauge-label">KYC Health</div>
+                    </div>
+                </div>
+                <div class="health-breakdown" id="health-breakdown"></div>
+                <div class="health-suggestions" id="health-suggestions"></div>
+            </div>
+
+            <!-- ─── AI Smart Recommendations ─── -->
+            <div id="smart-recommendations" style="display:none;"></div>
+
+            <!-- ─── Delhi Government Compliance ─── -->
+            <div id="compliance-section" style="display:none;"></div>
+
+            <!-- Stats Strip -->
+            <div class="stats-strip" id="stats-strip">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">Documents</div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-value" id="stat-verified">0</div>
+                    <div class="stat-label">Verified</div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-value" id="stat-warnings">0</div>
+                    <div class="stat-label">Warnings</div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <div class="stat-value" id="stat-errors">0</div>
+                    <div class="stat-label">Errors</div>
+                </div>
+            </div>
+
+            <!-- Document Results -->
+            <div id="document-results"></div>
+
+            <!-- Flags -->
+            <div id="validation-flags"></div>
+
+            <!-- Overall Status -->
+            <div id="overall-status"></div>
+        </section>
+
+        <!-- ─── Session History ─── -->
+        <section class="card" id="session-history-section">
+            <h2>🕘 Session History</h2>
+            <p class="card-desc">Past verification sessions and their outcomes.</p>
+            <div id="session-history-list" class="session-history-list">
+                <p class="empty-state">No past sessions yet. Upload documents to create your first session.</p>
+            </div>
+        </section>
+
+        <!-- ─── Documents Checklist ─── -->
+        <section class="card" id="checklist-section">
+            <h2>📋 Required Documents Checklist</h2>
+            <p class="card-desc">Standard documents required for property registration in India.</p>
+            <div class="checklist">
+                <div class="checklist-item" data-type="aadhaar">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>Aadhaar Card</strong>
+                        <p>Identity proof of buyer & seller</p>
+                    </div>
+                </div>
+                <div class="checklist-item" data-type="pan_card">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>PAN Card</strong>
+                        <p>Required for transactions above ₹10 lakh</p>
+                    </div>
+                </div>
+                <div class="checklist-item" data-type="sale_deed">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>Sale Deed / Title Deed</strong>
+                        <p>Primary property transfer document</p>
+                    </div>
+                </div>
+                <div class="checklist-item" data-type="encumbrance_certificate">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>Encumbrance Certificate</strong>
+                        <p>Proves property is free of legal dues</p>
+                    </div>
+                </div>
+                <div class="checklist-item" data-type="property_tax_receipt">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>Property Tax Receipt</strong>
+                        <p>Proof of tax payments up to date</p>
+                    </div>
+                </div>
+                <div class="checklist-item" data-type="khata_certificate">
+                    <div class="check-icon">○</div>
+                    <div>
+                        <strong>Khata Certificate</strong>
+                        <p>Revenue record extract</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─── Chatbot Floating Button ─── -->
+    <button class="chatbot-fab" id="chatbot-fab" title="RECTIF-AI Assistant">
+        💬
+    </button>
+
+    <!-- ─── Chatbot Panel ─── -->
+    <div class="chatbot-panel" id="chatbot-panel" style="display:none;">
+        <div class="chatbot-header">
+            <span>🤖 RECTIF-AI Assistant</span>
+            <button class="chatbot-close" id="chatbot-close">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chat-msg bot">
+                <p>Hi! I'm your RECTIF-AI assistant. I can help you understand document mismatches and guide you through correction procedures. Ask me anything!</p>
+            </div>
+        </div>
+        <div class="chatbot-input-row">
+            <input type="text" id="chatbot-input" placeholder="Ask about document corrections..." autocomplete="off">
+            <button id="chatbot-send" class="btn btn-primary btn-sm">Send</button>
+        </div>
+    </div>
+
+    <!-- ─── Footer ─── -->
+    <footer>
+        <p>RECTIF-AI • AI-Powered Document Verification & Correction • Built for India 🇮🇳</p>
+    </footer>
+
+    <script src="js/app.js?v=4"></script>
+</body>
+
+</html>

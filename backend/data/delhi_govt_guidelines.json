@@ -1,0 +1,236 @@
+{
+  "state": "Delhi",
+  "governing_act": "Registration Act, 1908 (as applicable to NCT of Delhi)",
+  "last_updated": "2024-2025",
+  "authority": "Revenue Department, Government of NCT of Delhi",
+  "portals": {
+    "doris": {
+      "name": "DORIS - Delhi Online Registration Information System",
+      "url": "https://doris.delhigovt.nic.in/",
+      "purpose": "Deed drafting, stamp duty calculation, online payment"
+    },
+    "srams": {
+      "name": "SRAMS - Sub-Registrar Appointment Management System",
+      "url": "https://srams.delhi.gov.in/",
+      "purpose": "Book appointment at Sub-Registrar Office"
+    },
+    "revenue": {
+      "name": "Delhi Revenue Department",
+      "url": "https://revenue.delhi.gov.in/",
+      "purpose": "Circle rates, notifications, land records"
+    }
+  },
+
+  "stamp_duty": {
+    "general": {
+      "male": 6.0,
+      "female": 4.0,
+      "joint_male_female": 5.0,
+      "description": "Percentage of property value (higher of circle rate or transaction value)"
+    },
+    "ndmc_areas": {
+      "male": 5.5,
+      "female": 3.5,
+      "joint_male_female": 4.5,
+      "description": "New Delhi Municipal Council areas"
+    },
+    "cantonment": {
+      "male": 3.0,
+      "female": 3.0,
+      "joint_male_female": 3.0,
+      "description": "Delhi Cantonment Board areas - uniform rate"
+    },
+    "registration_fee_percent": 1.0,
+    "notes": "Based on circle rate or actual transaction value, whichever is higher"
+  },
+
+  "circle_rate_categories": {
+    "A": {"residential_per_sqm": 7740, "commercial_per_sqm": 10476, "description": "Premium areas - Lutyens Delhi, Connaught Place"},
+    "B": {"residential_per_sqm": 4312, "commercial_per_sqm": 5616, "description": "South Delhi prime areas"},
+    "C": {"residential_per_sqm": 2940, "commercial_per_sqm": 3822, "description": "South Delhi, Central Delhi"},
+    "D": {"residential_per_sqm": 2136, "commercial_per_sqm": 2778, "description": "West Delhi, parts of South Delhi"},
+    "E": {"residential_per_sqm": 1536, "commercial_per_sqm": 1998, "description": "East Delhi, North Delhi"},
+    "F": {"residential_per_sqm": 1068, "commercial_per_sqm": 1390, "description": "Outer Delhi areas"},
+    "G": {"residential_per_sqm": 732, "commercial_per_sqm": 954, "description": "Rural/semi-urban areas"},
+    "H": {"residential_per_sqm": 564, "commercial_per_sqm": 734, "description": "Unauthorized colonies, rural periphery"}
+  },
+
+  "document_rules": {
+    "aadhaar": {
+      "display_name": "Aadhaar Card",
+      "mandatory": true,
+      "mandatory_reason": "Required for biometric verification at Sub-Registrar Office since 2018",
+      "validity": "Lifetime (no expiry)",
+      "update_rule": "Address should be updated within 90 days of relocation per UIDAI guidelines",
+      "pan_linkage": "Must be linked with PAN card (deadline extended to 2025)",
+      "format_rules": {
+        "number_format": "12-digit UID in XXXX XXXX XXXX format",
+        "name_format": "Must match name on Sale Deed exactly",
+        "address_update_threshold_days": 90,
+        "photo_validity_years": 10
+      },
+      "checking_rules": [
+        "Name must be spelled consistently across all documents",
+        "Address should be current residential address",
+        "DOB must match across PAN and other ID proofs",
+        "Aadhaar must be linked with PAN (Section 139AA of Income Tax Act)",
+        "Photo should be recent (within last 10 years)",
+        "If address differs from property location, it is acceptable but should be noted"
+      ]
+    },
+    "pan_card": {
+      "display_name": "PAN Card",
+      "mandatory": true,
+      "mandatory_reason": "Mandatory for all property transactions above Rs 5 lakh (Section 49AA of Registration Act)",
+      "validity": "Lifetime (no expiry)",
+      "format_rules": {
+        "number_format": "10-character alphanumeric: XXXXX0000X (5 letters, 4 digits, 1 letter)",
+        "fourth_character": "P for Individual, C for Company, H for HUF, F for Firm",
+        "name_format": "Name as per Income Tax Department records"
+      },
+      "checking_rules": [
+        "PAN format must be valid: 5 letters + 4 digits + 1 letter",
+        "4th character should be 'P' for individual buyers/sellers",
+        "Name on PAN must match Aadhaar name",
+        "Father's name should match across documents",
+        "PAN must be linked with Aadhaar",
+        "PAN must not be listed as deactivated/suspended"
+      ]
+    },
+    "sale_deed": {
+      "display_name": "Sale Deed / Conveyance Deed",
+      "mandatory": true,
+      "mandatory_reason": "Primary legal document for property transfer",
+      "validity": "Permanent once registered",
+      "format_rules": {
+        "must_contain": ["buyer_name", "seller_name", "property_description", "sale_consideration", "stamp_duty", "witnesses"],
+        "registration_deadline_months": 4,
+        "minimum_witnesses": 2
+      },
+      "checking_rules": [
+        "Must be printed on stamp paper of appropriate value",
+        "Sale consideration must be equal to or above circle rate",
+        "Buyer and seller names must match their respective ID proofs exactly",
+        "Property description must include survey/plot number, area, and boundaries",
+        "Must be registered within 4 months of execution date",
+        "Two witnesses with valid ID proof required",
+        "Stamp duty must be correctly calculated (male/female/joint rates)",
+        "Both parties' photographs and signatures must be present",
+        "Biometric verification at SRO is mandatory"
+      ]
+    },
+    "passport": {
+      "display_name": "Passport",
+      "mandatory": false,
+      "mandatory_reason": "Accepted as additional identity proof",
+      "validity": "10 years for adults, 5 years for minors",
+      "format_rules": {
+        "number_format": "1 letter + 7 digits (e.g., J1234567)",
+        "validity_check": true
+      },
+      "checking_rules": [
+        "Must not be expired on the date of registration",
+        "Name should match Aadhaar/PAN name",
+        "If name changed, should have endorsement page updated",
+        "Address on passport may differ (acceptable)"
+      ]
+    },
+    "voter_id": {
+      "display_name": "Voter ID / EPIC Card",
+      "mandatory": false,
+      "mandatory_reason": "Accepted as additional identity and address proof",
+      "validity": "Lifetime until cancelled",
+      "format_rules": {
+        "number_format": "3 letters + 7 digits (e.g., DL/01/123/456789)"
+      },
+      "checking_rules": [
+        "Must be issued by Election Commission of India",
+        "Name and father's name should match other documents",
+        "Address should be current residential address",
+        "Photo should be identifiable"
+      ]
+    },
+    "driving_license": {
+      "display_name": "Driving License",
+      "mandatory": false,
+      "validity": "20 years from date of issue or until age 50 (whichever is later), then 5-year renewal",
+      "format_rules": {
+        "number_format": "State code + RTO code + Year + Number (e.g., DL-0120230012345)"
+      },
+      "checking_rules": [
+        "Must not be expired",
+        "Name should match other identity documents",
+        "Address should be current",
+        "Must be issued by a valid state RTO"
+      ]
+    },
+    "encumbrance_certificate": {
+      "display_name": "Encumbrance Certificate",
+      "mandatory": true,
+      "mandatory_reason": "Proves property is free from mortgages, liens, and legal disputes",
+      "validity": "Valid for the search period specified",
+      "checking_rules": [
+        "Search period should cover at least last 13 years (recommended 30 years)",
+        "Should show 'NIL Encumbrance' or list all transactions",
+        "Property description must match the Sale Deed",
+        "Owner name must match seller on Sale Deed"
+      ]
+    },
+    "property_tax_receipt": {
+      "display_name": "Property Tax Receipt",
+      "mandatory": true,
+      "mandatory_reason": "Proves all property tax dues are cleared",
+      "validity": "Current financial year",
+      "checking_rules": [
+        "Must be for the current financial year",
+        "Property ID / UPIC number should be valid",
+        "Owner name should match the seller",
+        "No outstanding dues should be shown",
+        "Must be issued by MCD / NDMC / Delhi Cantonment Board"
+      ]
+    }
+  },
+
+  "registration_process_delhi": {
+    "steps": [
+      "Step 1: Verify all documents and check property title chain",
+      "Step 2: Calculate property value using circle rate from revenue.delhi.gov.in",
+      "Step 3: Calculate stamp duty (6% male / 4% female / 5% joint) + 1% registration fee",
+      "Step 4: Draft the Sale Deed on DORIS portal (doris.delhigovt.nic.in)",
+      "Step 5: Pay stamp duty and registration fee via e-challan on DORIS",
+      "Step 6: Book appointment at Sub-Registrar Office via SRAMS (srams.delhi.gov.in)",
+      "Step 7: Both buyer and seller visit SRO with 2 witnesses and all original documents",
+      "Step 8: Biometric verification (fingerprints + photographs) at SRO",
+      "Step 9: Sub-Registrar verifies documents and registers the deed",
+      "Step 10: Collect registered Sale Deed (usually available within 7-15 days)"
+    ],
+    "time_limits": {
+      "registration_after_execution_months": 4,
+      "late_registration_penalty": "10x the normal registration fee",
+      "document_collection_days": 15
+    }
+  },
+
+  "validity_periods": {
+    "aadhaar": {"years": null, "notes": "Lifetime validity, but address/photo should be updated periodically"},
+    "pan_card": {"years": null, "notes": "Lifetime validity"},
+    "passport": {"years": 10, "notes": "10 years for adults, 5 for minors"},
+    "driving_license": {"years": 20, "notes": "Valid for 20 years or age 50, then 5-year renewals"},
+    "voter_id": {"years": null, "notes": "Lifetime until cancelled by Election Commission"},
+    "encumbrance_certificate": {"months": 6, "notes": "Recommended to be recent (within 6 months)"},
+    "property_tax_receipt": {"years": 1, "notes": "Must be for current financial year"}
+  },
+
+  "common_rejection_reasons": [
+    "Name mismatch between Aadhaar and Sale Deed",
+    "Stamp duty calculated below circle rate",
+    "Expired or invalid identity proof",
+    "Missing PAN card for transaction above Rs 5 lakh",
+    "Encumbrance Certificate not covering sufficient period",
+    "Property tax dues pending",
+    "Sale Deed not registered within 4 months of execution",
+    "Insufficient witnesses (minimum 2 required)",
+    "Aadhaar not linked with PAN",
+    "Unauthorized modifications to government documents"
+  ]
+}
