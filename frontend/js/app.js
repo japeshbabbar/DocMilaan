@@ -6,7 +6,7 @@
  */
 
 // ─── Configuration ──────────────────────────────────────
-const API_BASE = window.location.origin;
+const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : window.location.origin;
 let sessionId = null;
 let selectedFiles = [];
 let currentLang = "en";
@@ -93,11 +93,27 @@ function removeFile(index) {
 function renderFileList() {
     if (selectedFiles.length === 0) {
         fileList.innerHTML = "";
-        uploadActions.style.display = "none";
+        clearBtn.style.display = "none";
+        uploadBtn.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: text-bottom;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            Upload Documents
+        `;
         return;
     }
 
-    uploadActions.style.display = "flex";
+    clearBtn.style.display = "block";
+    uploadBtn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: text-bottom;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Verify and Upload
+    `;
 
     fileList.innerHTML = selectedFiles
         .map((file, i) => {
@@ -132,7 +148,11 @@ clearBtn.addEventListener("click", () => {
 
 // ─── Upload & Verify ───────────────────────────────────
 uploadBtn.addEventListener("click", async () => {
-    if (selectedFiles.length === 0) return;
+    if (selectedFiles.length === 0) {
+        // If there are no files, act as the upload trigger
+        fileInput.click();
+        return;
+    }
 
     uploadBtn.disabled = true;
     uploadBtn.innerHTML = '<span class="spinner"></span> Processing...';
@@ -173,12 +193,12 @@ uploadBtn.addEventListener("click", async () => {
     } finally {
         uploadBtn.disabled = false;
         uploadBtn.innerHTML = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: text-bottom;">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            Upload & Verify
+            Verify and Upload
         `;
     }
 });
@@ -491,7 +511,7 @@ function formatStatus(status) {
 function renderHealthScore(healthData) {
     if (!healthData) return;
     const container = document.getElementById("health-score-container");
-    container.style.display = "flex";
+    if (container) container.style.display = "flex";
 
     const score = healthData.score || 0;
     const grade = healthData.grade || "F";
@@ -500,29 +520,35 @@ function renderHealthScore(healthData) {
 
     // Animate gauge arc
     const arc = document.getElementById("gauge-arc");
-    const circumference = 534; // 2 * PI * 85
-    const offset = circumference - (score / 100) * circumference;
-    setTimeout(() => { arc.style.strokeDashoffset = offset; }, 100);
-
-    // Color based on score
     let gaugeColor = "#ef4444"; // red
     if (score >= 80) gaugeColor = "#10b981"; // green
     else if (score >= 60) gaugeColor = "#f59e0b"; // yellow
     else if (score >= 40) gaugeColor = "#f97316"; // orange
-    arc.style.stroke = gaugeColor;
+
+    if (arc) {
+        const circumference = 534; // 2 * PI * 85
+        const offset = circumference - (score / 100) * circumference;
+        setTimeout(() => { arc.style.strokeDashoffset = offset; }, 100);
+        arc.style.stroke = gaugeColor;
+    }
 
     // Animate score counter
     const scoreEl = document.getElementById("gauge-score");
-    let current = 0;
-    const step = Math.ceil(score / 40);
-    const counter = setInterval(() => {
-        current = Math.min(current + step, score);
-        scoreEl.textContent = current;
-        if (current >= score) clearInterval(counter);
-    }, 30);
+    if (scoreEl) {
+        let current = 0;
+        const step = Math.ceil(score / 40) || 1;
+        const counter = setInterval(() => {
+            current = Math.min(current + step, score);
+            scoreEl.textContent = current;
+            if (current >= score) clearInterval(counter);
+        }, 30);
+    }
 
-    document.getElementById("gauge-grade").textContent = grade;
-    document.getElementById("gauge-grade").style.color = gaugeColor;
+    const gradeEl = document.getElementById("gauge-grade");
+    if (gradeEl) {
+        gradeEl.textContent = grade;
+        gradeEl.style.color = gaugeColor;
+    }
 
     // Breakdown bars
     const breakdownEl = document.getElementById("health-breakdown");
@@ -551,9 +577,11 @@ function renderHealthScore(healthData) {
 
     // Suggestions
     const suggestionsEl = document.getElementById("health-suggestions");
-    suggestionsEl.innerHTML = suggestions.map(s => `
-        <div class="suggestion-item"><span>${s}</span></div>
-    `).join("");
+    if (suggestionsEl) {
+        suggestionsEl.innerHTML = suggestions.map(s => `
+            <div class="suggestion-item"><span>${s}</span></div>
+        `).join("");
+    }
 }
 
 // ─── Smart Recommendations ──────────────────────────────
@@ -635,8 +663,14 @@ chatClose.addEventListener("click", () => {
 function addChatMessage(text, role) {
     const div = document.createElement("div");
     div.className = `chat-msg ${role}`;
-    div.innerHTML = `<p>${text}</p>`;
-    chatMessages.appendChild(div);
+    
+    if (typeof marked !== 'undefined') {
+        div.innerHTML = marked.parse(text);
+    } else {
+        div.innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+    }
+    
+    document.getElementById("chatbot-messages").appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 

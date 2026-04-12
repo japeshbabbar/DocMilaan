@@ -29,10 +29,11 @@ import argparse
 from pathlib import Path
 
 # Add project root to path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE_DIR))
 
-TRAINING_DATA_DIR = Path("data/dataset/classification/train")
-DATASETS_DIR = Path("data/kaggle_raw")
+TRAINING_DATA_DIR = BASE_DIR / "data/dataset/classification/train"
+DATASETS_DIR = BASE_DIR / "data/kaggle_raw"
 
 # Known Kaggle datasets for Indian documents
 KAGGLE_DATASETS = {
@@ -194,7 +195,7 @@ def train_classifier():
             del learned_patterns[doc_type]["keywords_frequency"]
     
     # Save learned patterns
-    patterns_file = Path("data/learned_patterns.json")
+    patterns_file = BASE_DIR / "data/learned_patterns.json"
     patterns_file.parent.mkdir(parents=True, exist_ok=True)
     with open(patterns_file, "w") as f:
         json.dump(learned_patterns, f, indent=2)

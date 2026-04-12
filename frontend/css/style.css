@@ -726,3 +726,40 @@ a:hover {
 .modal-close:hover {
     color: var(--text-primary);
 }
+
+/* Chatbot Styles */
+.chat-msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 85%;
+    font-size: 14px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+.chat-msg.bot {
+    background-color: #e2e8f0;
+    color: #0f172a;
+    align-self: flex-start;
+    border-bottom-left-radius: 0;
+}
+.chat-msg.user {
+    background-color: var(--brand-primary);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 0;
+}
+.chat-msg p { margin: 0 0 8px 0; }
+.chat-msg p:last-child { margin: 0; }
+.chat-msg ul, .chat-msg ol {
+    margin-top: 4px;
+    margin-bottom: 8px;
+    padding-left: 20px;
+}
+.chat-msg strong { font-weight: 600; }
+.chat-msg code {
+    background: rgba(0,0,0,0.1);
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+.chat-msg.user code { background: rgba(255,255,255,0.2); }

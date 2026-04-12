@@ -60,6 +60,8 @@ KEYWORD_PROFILES = {
         "conveyance deed": 3, "title deed": 3,
         "sub registrar": 3, "sub-registrar": 3,
         "registration": 2, "registered": 2,
+        "agreement for sale": 3, "agreement to sell": 3,
+        "registry": 3, "e-stamp": 2, "certificate of stamp": 2,
         # Medium
         "seller": 3, "buyer": 3, "vendor": 2, "vendee": 2,
         "purchaser": 2, "transferor": 2, "transferee": 2,
@@ -140,6 +142,26 @@ KEYWORD_PROFILES = {
         "owner": 1, "municipal": 1,
     },
 }
+
+# ─── Load Learned Kaggle Patterns ────────────────────────
+import json
+from pathlib import Path
+
+try:
+    _patterns_file = Path(__file__).resolve().parent.parent / "data" / "learned_patterns.json"
+    if _patterns_file.exists():
+        with open(_patterns_file, "r") as f:
+            _learned_data = json.load(f)
+            for _doc_type, _data in _learned_data.items():
+                if _doc_type in KEYWORD_PROFILES:
+                    _top_keywords = _data.get("top_keywords", [])
+                    for _kw in _top_keywords:
+                        if _kw not in KEYWORD_PROFILES[_doc_type]:
+                            # Assign default medium weight to learned tokens
+                            KEYWORD_PROFILES[_doc_type][_kw] = 1
+                            
+except Exception as e:
+    pass
 
 
 # ─── Regex Patterns for ID Formats ──────────────────────
@@ -242,9 +264,9 @@ def classify_document(text: str) -> dict:
     best_score = scores[best_type]
 
     # Calculate confidence:
-    # - Normalize score relative to maximum possible for that type
-    max_possible = sum(KEYWORD_PROFILES.get(best_type, {}).values()) * 1.5
-    raw_confidence = best_score / max_possible if max_possible > 0 else 0.0
+    # A score of ~18 points represents a very strong text match
+    max_possible = 18.0
+    raw_confidence = min(1.0, best_score / max_possible)
 
     # Also factor in margin over second-best (disambiguation)
     sorted_scores = sorted(scores.values(), reverse=True)

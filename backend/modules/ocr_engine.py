@@ -81,11 +81,22 @@ def _ocr_with_easyocr(image_path: str) -> dict:
         confidences = []
 
         for (bbox, text, conf) in results:
+            # Filter pure noise (artifacts, micro-watermarks)
+            if len(text.strip()) < 2 and float(conf) < 0.2:
+                continue
             texts.append(text)
-            confidences.append(conf)
+            confidences.append(float(conf))
 
         raw_text = "\n".join(texts)
-        avg_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+        
+        # Determine average confidence by weighting against text length
+        # so long, highly-confident sentences aren't dragged down by tiny 5% 1-character artifacts
+        if confidences:
+            weighted_sum = sum(c * len(str(t).strip()) for t, c in zip(texts, confidences))
+            total_len = sum(len(str(t).strip()) for t in texts)
+            avg_confidence = weighted_sum / total_len if total_len > 0 else 0.0
+        else:
+            avg_confidence = 0.0
 
         return {
             "raw_text": raw_text,
@@ -132,11 +143,19 @@ def _ocr_with_tesseract(image_path: str) -> dict:
         for i, text in enumerate(data["text"]):
             conf = int(data["conf"][i])
             if conf > 0 and text.strip():  # Filter out empty/low-confidence entries
+                if len(text.strip()) < 2 and (conf / 100.0) < 0.2:
+                    continue
                 texts.append(text)
                 confidences.append(conf / 100.0)  # Normalize to 0-1
 
         raw_text = " ".join(texts)
-        avg_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+        
+        if confidences:
+            weighted_sum = sum(c * len(str(t).strip()) for t, c in zip(texts, confidences))
+            total_len = sum(len(str(t).strip()) for t in texts)
+            avg_confidence = weighted_sum / total_len if total_len > 0 else 0.0
+        else:
+            avg_confidence = 0.0
 
         return {
             "raw_text": raw_text,
