@@ -1,14 +1,14 @@
-# 🏛️ RegistryAI 
+# 🏛️ RECTIF-AI — AI Document Verification Engine
 
-> **We're on a mission to stop property fraud and eliminate the endless paperwork of property registration in India.**
+**An intelligent, automated document verification engine built to combat fraud, validate Delhi Government stamp duty compliance, and accelerate Property Registration across India.**
 
-Hey there! Welcome to **RegistryAI**, our hackathon project built with ❤️ for **Devcation Hack 'N' Solve 2026**. 
+Hey there! Welcome to **RECTIF-AI**, our hackathon project built with ❤️ 
 
 If you've ever bought or registered a property in India (or know someone who has), you know the headache. You're handing over stacks of Aadhaar cards, PAN cards, Khata certificates, and Sale Deeds. A sub-registrar then has to spend hours squinting at these papers, making sure the names match, the dates make sense, and the Stamp Duties are properly calculated according to complex local guidelines. It's slow, it's exhausting, and it leaves a massive loophole for fraudulent documents to slip through.
 
 **So, we automated it.**
 
-RegistryAI is a smart verification pipeline. You toss a batch of documents at it, and within seconds, it reads the text, cross-references the identities, checks the math against Delhi's official Circle Rates, and hands you back a clean, dynamic health score. 
+RECTIF-AI is a smart verification pipeline. You toss a batch of documents at it, and within seconds, it reads the text, cross-references the identities, checks the math against Delhi's official Circle Rates, and hands you back a clean, dynamic health score. 
 
 ---
 
@@ -119,4 +119,20 @@ The master pipeline (`verify_pipeline.py`) processes batches in 6 sequential sta
 
 ---
 
-*Built by the RegistryAI Team. Sleep is temporary, but good code is forever.*
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/session/create` | Create a new verification session |
+| `POST` | `/api/upload-multiple/{session_id}` | Upload multiple documents |
+| `POST` | `/api/verify/{session_id}` | Run the full verification pipeline |
+| `GET` | `/api/delhi-guidelines` | Fetch the official Delhi compliance rules |
+| `GET` | `/api/sessions` | List all past verification sessions |
+| `GET` | `/api/session/{session_id}/report` | Retrieve stored JSON report |
+| `GET` | `/api/report/{session_id}/pdf` | Download PDF verification report |
+| `POST` | `/chat` | Chat with the Gemini AI Assistant |
+
+---
+
+### Built with ❤️ for the Devcation Hack 'N' Solve 2026
+*Built by the RECTIF-AI Team. Sleep is temporary, but good code is forever.*

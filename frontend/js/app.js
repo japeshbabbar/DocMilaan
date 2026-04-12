@@ -18,22 +18,16 @@ const fileList = document.getElementById("file-list");
 const uploadActions = document.getElementById("upload-actions");
 const uploadBtn = document.getElementById("upload-btn");
 const clearBtn = document.getElementById("clear-btn");
-const serverStatus = document.getElementById("server-status");
-const resultsSection = document.getElementById("results-section");
+// const serverStatus = document.getElementById("server-status");
+const resultsSection = document.getElementById("results-container");
+const healthPanel = document.getElementById("health-panel");
 
 // ─── Server Health Check ────────────────────────────────
 async function checkServer() {
     try {
-        const res = await fetch(`${API_BASE}/api/session/create`, { method: "POST" });
-        if (res.ok) {
-            serverStatus.classList.add("online");
-            serverStatus.classList.remove("offline");
-            serverStatus.querySelector("span:last-child").textContent = "System Online";
-        }
+        await fetch(`${API_BASE}/api/session/create`, { method: "POST" });
     } catch {
-        serverStatus.classList.add("offline");
-        serverStatus.classList.remove("online");
-        serverStatus.querySelector("span:last-child").textContent = "Server Offline";
+        console.warn("Server offline");
     }
 }
 
@@ -190,25 +184,27 @@ uploadBtn.addEventListener("click", async () => {
 });
 
 // ─── New Session Button ────────────────────────────────
-document.getElementById("new-session-btn").addEventListener("click", () => {
-    sessionId = null;
-    selectedFiles = [];
-    renderFileList();
-    resultsSection.style.display = "none";
-    // Reset steps
-    for (let i = 1; i <= 4; i++) {
-        const el = document.getElementById(`step-${i}-indicator`);
-        el.classList.remove("active", "completed");
-    }
-    document.getElementById("step-1-indicator").classList.add("active");
-    // Scroll to top
-    document.getElementById("upload-section").scrollIntoView({ behavior: "smooth" });
-});
+const newSessionBtn = document.getElementById("new-session-btn");
+if(newSessionBtn) {
+    newSessionBtn.addEventListener("click", () => {
+        sessionId = null;
+        selectedFiles = [];
+        renderFileList();
+        if(resultsSection) resultsSection.style.display = "none";
+        for (let i = 1; i <= 4; i++) {
+            const el = document.getElementById(`step-${i}`);
+            if(el) el.classList.remove("active", "completed");
+        }
+        const s1 = document.getElementById("step-1");
+        if(s1) s1.classList.add("active");
+    });
+}
 
 // ─── Step Indicator ────────────────────────────────────
 function setActiveStep(step) {
     for (let i = 1; i <= 4; i++) {
-        const el = document.getElementById(`step-${i}-indicator`);
+        const el = document.getElementById(`step-${i}`);
+        if(!el) continue;
         el.classList.remove("active", "completed");
         if (i < step) el.classList.add("completed");
         if (i === step) el.classList.add("active");
@@ -217,152 +213,124 @@ function setActiveStep(step) {
 
 // ─── Display Results ───────────────────────────────────
 function displayResults(data) {
-    window.currentReportData = data; // Save for modal
-    resultsSection.style.display = "block";
-    resultsSection.scrollIntoView({ behavior: "smooth" });
+    window.currentReportData = data; 
+    
+    // Hide empty state
+    const emptyState = document.getElementById("empty-state");
+    if(emptyState) emptyState.style.display = "none";
+    
+    if(resultsSection) {
+        resultsSection.style.display = "block";
+    }
 
     const pipelineResults = data.documents || [];
     const flags = data.flags || [];
-    const report = data || {};
 
-    // Processing time
-    const processingTimeEl = document.getElementById("processing-time");
-    const processingTimeValue = document.getElementById("processing-time-value");
-    if (data.processing_time_ms) {
-        const timeStr = data.processing_time_ms > 1000
-            ? `${(data.processing_time_ms / 1000).toFixed(1)}s`
-            : `${data.processing_time_ms}ms`;
-        processingTimeValue.textContent = timeStr;
-        processingTimeEl.style.display = "inline-flex";
-    }
-
-    // Show PDF download button
+    // Show PDF download button & Health Panel
     const pdfBtn = document.getElementById("download-pdf-btn");
-    if (sessionId) {
+    if (sessionId && pdfBtn) {
         pdfBtn.style.display = "inline-flex";
     }
+    if (healthPanel) {
+        healthPanel.style.display = "block";
+    }
 
-    // Stats
-    document.getElementById("stat-total").textContent = pipelineResults.length;
-    document.getElementById("stat-verified").textContent =
-        pipelineResults.filter((r) => r.missing_fields.length === 0).length;
-    document.getElementById("stat-warnings").textContent =
-        flags.filter((f) => f.severity === "medium" || f.severity === "low").length;
-    document.getElementById("stat-errors").textContent =
-        flags.filter((f) => f.severity === "high" || f.severity === "critical").length;
+    // Attempt Stats Update (if elements exist)
+    const statTotal = document.getElementById("stat-total");
+    if (statTotal) statTotal.textContent = pipelineResults.length;
 
-    // Document Results
+    // Document Results Layout
     const resultsContainer = document.getElementById("document-results");
-    resultsContainer.innerHTML = pipelineResults
-        .map((result) => {
-            const docType = formatDocType(result.document_type);
-            const hasMissing = result.missing_fields.length > 0;
-            const badgeClass = hasMissing ? "badge-warning" : "badge-success";
-            const badgeText = hasMissing ? "Needs Review" : "Verified";
-            const confPercent = Math.round((result.confidence || 0) * 100);
+    if (resultsContainer) {
+        resultsContainer.innerHTML = pipelineResults
+            .map((result) => {
+                const docType = formatDocType(result.document_type);
+                const hasMissing = result.missing_fields.length > 0;
+                const badgeClass = hasMissing ? "badge-warning" : "badge-success";
+                const badgeText = hasMissing ? "Needs Review" : "Verified";
+                
+                const fraud = result.fraud_analysis || {};
+                const fraudLevel = (fraud.risk_level || "LOW").toUpperCase();
+                const isFraud = fraudLevel !== "LOW";
+                
+                const fieldsHtml = Object.entries(result.fields)
+                    .map(
+                        ([key, val]) => `
+                        <tr>
+                            <td class="field-name">${formatFieldName(key)}</td>
+                            <td class="field-value">${val || "—"}</td>
+                        </tr>
+                    `
+                    ).join("");
 
-            const fieldsHtml = Object.entries(result.fields)
-                .map(
-                    ([key, val]) => `
-                    <div class="field-item">
-                        <div class="field-label">${formatFieldName(key)}</div>
-                        <div class="field-value">${val || "—"}</div>
-                    </div>
-                `
-                )
-                .join("");
-
-            const missingHtml = result.missing_fields.length
-                ? `<p style="color: var(--warning); font-size: 0.82rem; margin-top: 12px;">
-                    ⚠️ Missing: ${result.missing_fields.map(formatFieldName).join(", ")}</p>`
-                : "";
-
-            // Fraud badge
-            const fraud = result.fraud_analysis || {};
-            const fraudLevel = (fraud.risk_level || "LOW").toLowerCase();
-            const fraudScore = Math.round((fraud.fraud_risk_score || 0) * 100);
-            const fraudBadgeHtml = `<span class="fraud-badge ${fraudLevel}">🛡️ ${fraud.risk_level || "LOW"} ${fraudScore}%</span>`;
-
-            return `
-                <div class="result-item">
-                    <div class="result-header">
-                        <span class="result-title">📄 ID: ${result.document_id} — <strong>${docType}</strong> 
-                            <a href="#" class="override-link" data-doc-id="${result.document_id}" style="font-size: 0.75rem; color: var(--accent); margin-left: 8px;">(Override)</a>
-                            <button class="btn btn-secondary preview-btn" data-doc-id="${result.document_id}" style="margin-left: 12px; padding: 4px 8px; font-size: 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer; color: #fff;">👁️ View Highlights</button>
-                        </span>
-                        <div class="result-meta">
-                            ${fraudBadgeHtml}
-                            <span class="confidence-badge">${confPercent}% conf</span>
-                            <span class="result-badge ${badgeClass}">${badgeText}</span>
+                return `
+                    <div class="panel" style="margin-bottom: 24px;">
+                        <div class="panel-header">
+                            <h3 class="panel-title">${docType} <span style="font-size:12px; font-weight:normal; color:var(--text-muted);">ID: ${result.document_id}</span></h3>
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                <span class="badge ${badgeClass}">${badgeText}</span>
+                                ${isFraud ? `<span class="badge badge-danger">High Risk</span>` : `<span class="badge badge-success">Low Risk</span>`}
+                                <button class="btn btn-secondary preview-btn" data-doc-id="${result.document_id}">👁️ View Audit</button>
+                            </div>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <table class="data-table">
+                                <tbody>
+                                    ${fieldsHtml}
+                                </tbody>
+                            </table>
+                            ${hasMissing ? `<div style="padding:12px 16px; background:#fffbea; color:#b45309; font-size:13px; border-top:1px solid var(--border-light);">⚠️ <strong>Missing Fields:</strong> ${result.missing_fields.map(formatFieldName).join(", ")}</div>` : ''}
                         </div>
                     </div>
-                    <div class="result-fields">${fieldsHtml}</div>
-                    ${missingHtml}
-                </div>
-            `;
-        })
-        .join("");
+                `;
+            })
+            .join("");
+    }
 
     // Flags
     const flagsContainer = document.getElementById("validation-flags");
-    if (flags.length > 0) {
-        flagsContainer.innerHTML =
-            `<h3 style="margin: 20px 0 12px; font-size: 1rem;">🚩 Validation Flags</h3>` +
-            flags
-                .map((flag) => {
-                    const icon =
-                        flag.severity === "critical" || flag.severity === "high" ? "🔴" :
-                        flag.severity === "medium" ? "🟡" : "🔵";
-                    return `
-                        <div class="flag-item flag-${flag.severity}">
-                            <span class="flag-icon">${icon}</span>
-                            <div>
-                                <div class="flag-message">${flag.message}</div>
-                                <div class="flag-severity" style="color: ${
-                                    flag.severity === "critical" || flag.severity === "high"
-                                        ? "var(--danger)"
-                                        : flag.severity === "medium"
-                                        ? "var(--warning)"
-                                        : "var(--accent-primary)"
-                                }">${flag.severity} — ${flag.flag_type}</div>
+    if (flagsContainer) {
+        if (flags.length > 0) {
+            flagsContainer.innerHTML =
+                `<h3 style="margin: 20px 0 12px; font-size: 1rem;">🚩 Workflow Alerts</h3>` +
+                flags
+                    .map((flag) => {
+                        const isDanger = flag.severity === "critical" || flag.severity === "high";
+                        const isWarning = flag.severity === "medium";
+                        const bgClass = isDanger ? "alert-danger" : isWarning ? "alert-warning" : "alert-primary";
+                        const icon = isDanger ? "🛑" : "⚠️";
+                        
+                        return `
+                            <div class="alert ${bgClass}">
+                                <div class="alert-icon">${icon}</div>
+                                <div class="alert-content">
+                                    <h4>${flag.severity.toUpperCase()} ALERT: ${flag.flag_type}</h4>
+                                    <p>${flag.message}</p>
+                                    <p style="font-size:11px; margin-top:4px;">Affected: ${(flag.documents_involved || []).join(", ")}</p>
+                                </div>
                             </div>
-                        </div>
-                    `;
-                })
-                .join("");
-    } else {
-        flagsContainer.innerHTML = "";
+                        `;
+                    })
+                    .join("");
+        } else {
+            flagsContainer.innerHTML = "";
+        }
     }
 
-    // Overall Status
+    // Bypass elements that were removed from the enterprise dashboard
     const statusContainer = document.getElementById("overall-status");
-    const status = report.overall_status || "PENDING";
-    const score = (report.verification_score || 0).toFixed(0);
-    const statusClass =
-        status === "APPROVED" ? "status-verified" :
-        status === "REVIEW_REQUIRED" ? "status-review" : "status-rejected";
-    const statusEmoji =
-        status === "APPROVED" ? "✅" :
-        status === "REVIEW_REQUIRED" ? "⚠️" : "❌";
+    if (statusContainer) statusContainer.style.display = "none";
 
-    statusContainer.innerHTML = `
-        <div class="overall-status ${statusClass}">
-            <div class="overall-title">${statusEmoji} ${formatStatus(status)}</div>
-            <div class="overall-sub">Confidence Score: ${score}%</div>
-        </div>
-    `;
+    if (typeof updateChecklist === "function") {
+        try { updateChecklist(pipelineResults); } catch(e){}
+    }
 
-    // Update checklist
-    updateChecklist(pipelineResults);
+    // Health Score & Compliance metrics
+    if (typeof renderHealthScore === "function") renderHealthScore(data.health_score);
+    
+    // We intentionally don't render Recommendations globally here anymore. They are rendered contextually inside the modal.
 
-    // ─── NEW: Health Score Gauge ───
-    renderHealthScore(data.health_score);
-
-    // ─── NEW: Smart Recommendations ───
-    renderRecommendations(data.smart_recommendations);
-
-    // ─── NEW: Delhi Government Compliance ───
-    renderCompliance(data.compliance);
+    if (typeof renderCompliance === "function") renderCompliance(data.compliance);
 }
 
 // ─── PDF Download ──────────────────────────────────────
@@ -589,8 +557,10 @@ function renderHealthScore(healthData) {
 }
 
 // ─── Smart Recommendations ──────────────────────────────
-function renderRecommendations(recommendations) {
-    const container = document.getElementById("smart-recommendations");
+function renderRecommendations(recommendations, containerOverride) {
+    const container = containerOverride || document.getElementById("smart-recommendations");
+    if (!container) return;
+    
     if (!recommendations || recommendations.length === 0) {
         container.style.display = "none";
         return;
@@ -598,7 +568,7 @@ function renderRecommendations(recommendations) {
 
     container.style.display = "block";
     container.innerHTML = `
-        <h3 style="margin: 0 0 16px; font-size: 1rem;">🧠 AI Smart Recommendations</h3>
+        <h4 style="margin: 0 0 16px; font-size: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">🧠 AI Actions Required</h4>
         ${recommendations.map(rec => {
             const confPercent = Math.round((rec.confidence || 0) * 100);
             const guidance = rec.correction_guidance || {};
@@ -610,41 +580,34 @@ function renderRecommendations(recommendations) {
             `).join("");
 
             const portalBtn = guidance.portal_url
-                ? `<a href="${guidance.portal_url}" target="_blank" class="fix-online-btn">🌐 Fix Online →</a>`
+                ? `<a href="${guidance.portal_url}" target="_blank" class="btn btn-primary" style="margin-top: 12px; width: 100%;">🌐 Execute Fix Online →</a>`
                 : "";
 
             return `
-                <div class="recommendation-card">
-                    <div class="recommendation-header">
-                        <span class="recommendation-title">⚠️ ${rec.incorrect_document_label || rec.incorrect_document} — ${formatFieldName(rec.field)} Mismatch</span>
-                        <span class="recommendation-confidence">${confPercent}% confidence</span>
+                <div class="alert alert-warning" style="flex-direction: column; gap: 12px;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>${rec.incorrect_document_label || rec.incorrect_document} — ${formatFieldName(rec.field)} Mismatch</strong>
+                            <span class="badge badge-warning">${confPercent}% confidence</span>
+                        </div>
+                        <p style="font-size: 13px; margin-top: 6px;">${rec.reason || ""}</p>
                     </div>
-                    <p class="recommendation-reason">${rec.reason || ""}</p>
-                    ${guidance.explanation ? `<p style="font-size:0.85rem; color: var(--warning); margin-bottom: 12px;">"${guidance.explanation}"</p>` : ""}
-                    <div class="correction-accordion">
-                        <button class="correction-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
-                            📋 How to Fix This →
-                        </button>
-                        <div class="correction-body">
+                    
+                    <div class="accordion">
+                        <div class="accordion-header" onclick="this.nextElementSibling.classList.toggle('open')">
+                            <span>📋 View Correction Workflow</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="accordion-content">
                             ${stepsHtml}
-                            <div class="correction-meta">
-                                <div class="correction-meta-item">
-                                    <div class="correction-meta-label">Portal</div>
-                                    <div class="correction-meta-value">${guidance.portal_name || "N/A"}</div>
-                                </div>
-                                <div class="correction-meta-item">
-                                    <div class="correction-meta-label">Fees</div>
-                                    <div class="correction-meta-value">${guidance.fees || "N/A"}</div>
-                                </div>
-                                <div class="correction-meta-item">
-                                    <div class="correction-meta-label">Processing Time</div>
-                                    <div class="correction-meta-value">${guidance.processing_time || "N/A"}</div>
-                                </div>
-                                <div class="correction-meta-item">
-                                    <div class="correction-meta-label">Offline Option</div>
-                                    <div class="correction-meta-value">${guidance.offline_option || "N/A"}</div>
-                                </div>
-                            </div>
+                            <table class="data-table" style="margin-top: 12px;">
+                                <tbody>
+                                    <tr><td>Portal</td><td>${guidance.portal_name || "N/A"}</td></tr>
+                                    <tr><td>Fees</td><td>${guidance.fees || "N/A"}</td></tr>
+                                    <tr><td>Processing</td><td>${guidance.processing_time || "N/A"}</td></tr>
+                                    <tr><td>Offline</td><td>${guidance.offline_option || "N/A"}</td></tr>
+                                </tbody>
+                            </table>
                             ${portalBtn}
                         </div>
                     </div>
@@ -830,6 +793,31 @@ function openDocumentPreview(docId) {
     previewImage.src = objectUrl;
     previewOverlay.innerHTML = "";
     previewModal.style.display = "flex";
+    
+    // Populate Extracted Content Table
+    const tableBody = document.querySelector("#preview-extracted-table tbody");
+    if (tableBody) {
+        tableBody.innerHTML = Object.entries(docData.fields || {}).map(([key, val]) => {
+            const hasMissing = docData.missing_fields && docData.missing_fields.includes(key);
+            const status = hasMissing ? '<span class="badge badge-warning">Missing</span>' : '<span class="badge badge-success">OK</span>';
+            return `<tr><td class="field-name">${formatFieldName(key)}</td><td class="field-value">${val || "—"}</td><td>${status}</td></tr>`;
+        }).join("");
+    }
+
+    // Populate Target Recommendations
+    const recContainer = document.getElementById("preview-smart-recommendations");
+    if (recContainer && window.currentReportData.smart_recommendations) {
+        const docRecs = window.currentReportData.smart_recommendations.filter(r => 
+            r.incorrect_document === docData.document_type || r.incorrect_document_label === docData.document_type || docData.document_id.includes(r.incorrect_document)
+        );
+        if(docRecs.length > 0) {
+            recContainer.style.display = "block";
+            renderRecommendations(docRecs, recContainer);
+        } else {
+            recContainer.style.display = "none";
+            recContainer.innerHTML = "";
+        }
+    }
     
     previewImage.onload = () => {
         const renderBoxes = () => {

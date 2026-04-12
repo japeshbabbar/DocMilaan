@@ -4,302 +4,185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="RegistryAI — AI-Powered Document Verification & Correction Platform for Indian Property Registration">
-    <meta name="theme-color" content="#4f46e5">
-    <title>RegistryAI — AI Document Verification</title>
+    <meta name="description" content="RECTIF-AI — Enterprise Document Verification & Compliance Platform">
+    <meta name="theme-color" content="#1e40af">
+    <title>RECTIF-AI | Official Compliance Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=8">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-    <!-- ─── Background Animation ─── -->
-    <div class="bg-grid"></div>
-
-    <!-- ─── Header ─── -->
-    <header id="main-header">
-        <div class="header-left">
-            <div class="logo-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                </svg>
-            </div>
-            <div>
-                <h1>RECTIF-AI</h1>
-                <p class="tagline">AI-Powered Document Verification</p>
-            </div>
+    <!-- ─── Enterprise Header ─── -->
+    <header class="app-header">
+        <div class="header-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <h1>RECTIF-AI Compliance Portal</h1>
         </div>
-        <div class="header-right">
-            <button class="lang-toggle" id="lang-toggle" title="Switch Language">🌐 EN</button>
-            <div class="status-badge" id="server-status">
-                <span class="status-dot"></span>
-                <span>Connecting...</span>
+        <div class="trust-badges">
+            <div class="trust-badge-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                256-bit Encrypted
             </div>
+            <div class="trust-badge-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M5 11a7 7 0 0 0 14 0"></path></svg>
+                Official Delhi Govt Data
+            </div>
+            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px; margin-left: 10px;" id="lang-toggle">EN</button>
         </div>
     </header>
 
-    <!-- ─── Main Content ─── -->
-    <main>
-        <!-- ─── Step Indicator ─── -->
-        <div class="steps-bar">
-            <div class="step active" id="step-1-indicator">
-                <div class="step-num">1</div>
-                <span>Upload</span>
-            </div>
-            <div class="step-line"></div>
-            <div class="step" id="step-2-indicator">
-                <div class="step-num">2</div>
-                <span>Process</span>
-            </div>
-            <div class="step-line"></div>
-            <div class="step" id="step-3-indicator">
-                <div class="step-num">3</div>
-                <span>Verify</span>
-            </div>
-            <div class="step-line"></div>
-            <div class="step" id="step-4-indicator">
-                <div class="step-num">4</div>
-                <span>Report</span>
-            </div>
-        </div>
-
-        <!-- ─── Upload Section ─── -->
-        <section id="upload-section" class="card">
-            <h2>📤 Upload Documents</h2>
-            <p class="card-desc">Upload government documents (Aadhaar, PAN, Passport, Sale Deed, etc.) for AI-powered
-                verification & correction guidance.</p>
-
-            <div class="upload-zone" id="upload-zone">
-                <div class="upload-icon">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
+    <!-- ─── Dashboard Grid Layout ─── -->
+    <main class="dashboard-layout">
+        
+        <!-- ─── LEFT SIDEBAR (Actions & Status) ─── -->
+        <aside class="sidebar">
+            
+            <!-- Upload Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">1. Document Intake</h2>
                 </div>
-                <p class="upload-text">Drag & drop files here or <span class="browse-link">browse</span></p>
-                <p class="upload-hint">Supports PDF, PNG, JPG, TIFF, BMP • Max 10MB per file</p>
-                <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp" hidden>
-            </div>
-
-            <!-- File List -->
-            <div class="file-list" id="file-list"></div>
-
-            <!-- Action Buttons -->
-            <div class="actions" id="upload-actions" style="display:none;">
-                <button class="btn btn-secondary" id="clear-btn">✕ Clear All</button>
-                <button class="btn btn-primary" id="upload-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    Upload & Verify
-                </button>
-            </div>
-        </section>
-
-        <!-- ─── Results Section (hidden initially) ─── -->
-        <section id="results-section" class="card" style="display:none;">
-            <div class="results-header-row">
-                <div>
-                    <h2>🔍 Verification Results</h2>
-                    <p class="card-desc">AI analysis with correction guidance.</p>
-                </div>
-                <div class="results-actions">
-                    <span class="processing-time-badge" id="processing-time" style="display:none;">
-                        ⚡ <span id="processing-time-value">—</span>
-                    </span>
-                    <button class="btn btn-download" id="download-pdf-btn" style="display:none;"
-                        title="Download PDF Report">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="panel-body">
+                    <div class="upload-zone" id="upload-zone">
+                        <svg class="upload-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
                         </svg>
-                        Download PDF
-                    </button>
-                    <button class="btn btn-secondary btn-sm" id="new-session-btn" title="Start New Session">
-                        + New Session
-                    </button>
+                        <div class="upload-text">Select Documents</div>
+                        <div class="upload-hint">Upload Aadhaar, PAN, Sale Deed, etc.</div>
+                        <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp" hidden>
+                    </div>
+                    
+                    <div class="file-list" id="file-list"></div>
+                    
+                    <div class="actions mt-4" id="upload-actions" style="display:none; display: flex; gap: 8px;">
+                        <button class="btn btn-secondary" id="clear-btn" style="flex: 1;">Clear</button>
+                        <button class="btn btn-primary" id="upload-btn" style="flex: 2;">Verify Batch</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- ─── KYC Health Score Gauge ─── -->
-            <div class="health-score-container" id="health-score-container" style="display:none;">
-                <div class="health-gauge">
-                    <svg viewBox="0 0 200 200" class="gauge-svg">
-                        <circle cx="100" cy="100" r="85" fill="none" stroke-width="14" />
-                        <circle cx="100" cy="100" r="85" fill="none" stroke-width="14" stroke-linecap="round"
-                            class="gauge-arc" id="gauge-arc" stroke-dasharray="534" stroke-dashoffset="534"
-                            transform="rotate(-90 100 100)" />
+            <!-- Global KYC Health Widget (Initially Hidden) -->
+            <div class="panel" id="health-panel" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">Batch KYC Health</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="health-score-widget">
+                        <div class="health-score-circle" id="gauge-circle">
+                            <div class="health-score-value" id="gauge-score">0</div>
+                            <div class="health-score-label" id="gauge-grade">-</div>
+                        </div>
+                        <div class="health-metrics" id="health-breakdown">
+                            <!-- Metrics injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Report Button -->
+            <button class="btn btn-primary" id="download-pdf-btn" style="display:none; width: 100%;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download Official Certificate
+            </button>
+            
+        </aside>
+
+        <!-- ─── MAIN STAGE (Analysis & Workflows) ─── -->
+        <section class="main-stage">
+            
+            <!-- Workflow Stepper -->
+            <div class="stepper" id="workflow-stepper">
+                <div class="step active" id="step-1"><div class="step-indicator">1</div> <span>Upload</span></div>
+                <div class="step-separator"></div>
+                <div class="step" id="step-2"><div class="step-indicator">2</div> <span>OCR Extraction</span></div>
+                <div class="step-separator"></div>
+                <div class="step" id="step-3"><div class="step-indicator">3</div> <span>Fraud Check</span></div>
+                <div class="step-separator"></div>
+                <div class="step" id="step-4"><div class="step-indicator">4</div> <span>Compliance</span></div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="panel" id="empty-state">
+                <div class="stage-empty">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <line x1="9" y1="3" x2="9" y2="21" />
                     </svg>
-                    <div class="gauge-center">
-                        <div class="gauge-score" id="gauge-score">0</div>
-                        <div class="gauge-grade" id="gauge-grade">—</div>
-                        <div class="gauge-label">KYC Health</div>
-                    </div>
-                </div>
-                <div class="health-breakdown" id="health-breakdown"></div>
-                <div class="health-suggestions" id="health-suggestions"></div>
-            </div>
-
-            <!-- ─── AI Smart Recommendations ─── -->
-            <div id="smart-recommendations" style="display:none;"></div>
-
-            <!-- ─── Delhi Government Compliance ─── -->
-            <div id="compliance-section" style="display:none;"></div>
-
-            <!-- Stats Strip -->
-            <div class="stats-strip" id="stats-strip">
-                <div class="stat-card">
-                    <div class="stat-value" id="stat-total">0</div>
-                    <div class="stat-label">Documents</div>
-                </div>
-                <div class="stat-card stat-success">
-                    <div class="stat-value" id="stat-verified">0</div>
-                    <div class="stat-label">Verified</div>
-                </div>
-                <div class="stat-card stat-warning">
-                    <div class="stat-value" id="stat-warnings">0</div>
-                    <div class="stat-label">Warnings</div>
-                </div>
-                <div class="stat-card stat-danger">
-                    <div class="stat-value" id="stat-errors">0</div>
-                    <div class="stat-label">Errors</div>
+                    <h3>Awaiting Documents</h3>
+                    <p>Upload a batch on the left to begin the automated KYC workflow.</p>
                 </div>
             </div>
 
-            <!-- Document Results -->
-            <div id="document-results"></div>
+            <!-- Verification Results Container -->
+            <div id="results-container" style="display:none;">
+                
+                <!-- Cross-Document Alerts Banner -->
+                <div id="validation-flags"></div>
+                
+                <!-- Compliance Banner -->
+                <div id="compliance-section"></div>
 
-            <!-- Flags -->
-            <div id="validation-flags"></div>
-
-            <!-- Overall Status -->
-            <div id="overall-status"></div>
-        </section>
-
-        <!-- ─── Session History ─── -->
-        <section class="card" id="session-history-section">
-            <h2>📋 Session History</h2>
-            <p class="card-desc">Past verification sessions and their outcomes.</p>
-            <div id="session-history-list" class="session-history-list">
-                <p class="empty-state">No past sessions yet. Upload documents to create your first session.</p>
+                <!-- Document Tabs/Tables -->
+                <div id="document-results"></div>
+                
             </div>
-        </section>
 
-        <!-- ─── Image Preview Modal (Feature 2) ─── -->
-        <div id="preview-modal" class="modal" style="display:none;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 id="modal-title">Document Highlight</h3>
-                    <button id="modal-close" class="btn-close">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div id="preview-container" class="preview-container" style="position: relative; overflow: hidden; background: #000; border-radius: 8px; text-align: center;">
-                        <img id="preview-image" src="" alt="Document Preview" style="max-width: 100%; max-height: 60vh; object-fit: contain; vertical-align: top;">
-                        <div id="preview-overlay" class="preview-overlay" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
-                    </div>
-                    <div class="preview-legend" style="display: flex; gap: 15px; justify-content: center; margin-top: 15px; font-size: 0.85rem;">
-                        <span class="legend-item"><span style="display:inline-block; width:12px; height:12px; background:rgba(239, 68, 68, 0.4); border: 2px solid #ef4444; margin-right: 5px;"></span> Mismatch</span>
-                        <span class="legend-item"><span style="display:inline-block; width:12px; height:12px; background:rgba(16, 185, 129, 0.4); border: 2px solid #10b981; margin-right: 5px;"></span> Verified</span>
-                        <span class="legend-item"><span style="display:inline-block; width:12px; height:12px; background:rgba(245, 158, 11, 0.4); border: 2px solid #f59e0b; margin-right: 5px;"></span> Low OCR Confidence</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ─── Documents Checklist ─── -->
-        <section class="card" id="checklist-section">
-            <h2>✅ Required Documents Checklist</h2>
-            <p class="card-desc">Standard documents required for property registration in India.</p>
-            <div class="checklist">
-                <div class="checklist-item" data-type="aadhaar">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>Aadhaar Card</strong>
-                        <p>Identity proof of buyer & seller</p>
-                    </div>
-                </div>
-                <div class="checklist-item" data-type="pan_card">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>PAN Card</strong>
-                        <p>Required for transactions above ₹10 lakh</p>
-                    </div>
-                </div>
-                <div class="checklist-item" data-type="sale_deed">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>Sale Deed / Title Deed</strong>
-                        <p>Primary property transfer document</p>
-                    </div>
-                </div>
-                <div class="checklist-item" data-type="encumbrance_certificate">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>Encumbrance Certificate</strong>
-                        <p>Proves property is free of legal dues</p>
-                    </div>
-                </div>
-                <div class="checklist-item" data-type="property_tax_receipt">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>Property Tax Receipt</strong>
-                        <p>Proof of tax payments up to date</p>
-                    </div>
-                </div>
-                <div class="checklist-item" data-type="khata_certificate">
-                    <div class="check-icon">○</div>
-                    <div>
-                        <strong>Khata Certificate</strong>
-                        <p>Revenue record extract</p>
-                    </div>
-                </div>
-            </div>
         </section>
     </main>
 
-    <!-- ─── Chatbot Floating Button ─── -->
-    <button class="chatbot-fab" id="chatbot-fab" title="RegistryAI Assistant">
-        💬
-    </button>
-
-    <!-- ─── Chatbot Panel ─── -->
-    <div class="chatbot-panel" id="chatbot-panel" style="display:none;">
-        <div class="chatbot-header">
-            <span>🤖 RegistryAI Assistant</span>
-            <button class="chatbot-close" id="chatbot-close">✕</button>
-        </div>
-        <div class="chatbot-messages" id="chatbot-messages">
-            <div class="chat-msg bot">
-                <p>Hi! I'm your RegistryAI assistant. I can help you understand document mismatches and guide you
-                    through correction procedures. Ask me anything!</p>
+    <!-- ─── Modal for Visual Document Preview ─── -->
+    <div id="preview-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="panel-title">Document Audit Viewer</h3>
+                <button id="modal-close" class="modal-close">✕</button>
             </div>
-        </div>
-        <div class="chatbot-input-row">
-            <input type="text" id="chatbot-input" placeholder="Ask about document corrections..." autocomplete="off">
-            <button id="chatbot-send" class="btn btn-primary btn-sm">Send</button>
+            <div class="modal-body">
+                <div class="split-view">
+                    <!-- Left: Original Scanned Image with Canvas Bounding Boxes (Red/Green/Yellow) -->
+                    <div class="document-preview-container" id="preview-container">
+                        <img id="preview-image" src="" alt="Document Preview" style="max-width: 100%; max-height: 70vh; object-fit: contain;">
+                        <div id="preview-overlay" class="preview-overlay"></div>
+                    </div>
+                    
+                    <!-- Right: Extracted Structured Data Table and Smart Recommendations from app.js -->
+                    <div class="document-data-container">
+                        <h4 style="margin-bottom: 12px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">Extracted Data</h4>
+                        <table class="data-table" id="preview-extracted-table">
+                            <thead>
+                                <tr>
+                                    <th>Field Name</th>
+                                    <th>Extracted Value</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Rows injected by JS -->
+                            </tbody>
+                        </table>
+                        
+                        <div id="preview-smart-recommendations" style="margin-top: 24px;"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- ─── Footer ─── -->
-    <footer>
-        <p>RegistryAI • AI-Powered Document Verification & Correction • Built for India 🇮🇳</p>
-    </footer>
+    <!-- AI Chatbot Fab (Optional overlay) -->
+    <div id="chatbot-fab" style="position: fixed; bottom: 24px; right: 24px; width: 50px; height: 50px; background: var(--brand-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; box-shadow: var(--shadow-card);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M12 3v12"/></svg>
+    </div>
 
-    <script src="js/app.js?v=5"></script>
+    <script src="js/app.js"></script>
 </body>
-
 </html>
