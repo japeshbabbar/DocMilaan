@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "v1",
+  "document_type": "aadhaar",
+  "display_name": "Aadhaar",
+  "department": "Unique Identification Authority of India (UIDAI)",
+  "official_source_url": "https://uidai.gov.in",
+  "last_checked": "2026-12-27",
+  "notes": "Fees, update-count limits, and processing timelines are marked TODO_VERIFY until confirmed directly against current UIDAI circulars.",
+  "format_rules": [
+    {
+      "id": "aadhaar.number_format",
+      "field": "document_number",
+      "description": "Masked 12-digit Aadhaar number (last 4 digits shown as XXXX XXXX 1234).",
+      "pattern": "^XXXX XXXX \\d{4}$",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "official_source_url": "https://uidai.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "aadhaar.required_identity_fields",
+      "field": "name",
+      "description": "Name should be present for cross-document comparison.",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "official_source_url": "https://uidai.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "aadhaar.dob_present",
+      "field": "dob",
+      "description": "Date of birth (or year of birth on older cards) should be present for comparison.",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "official_source_url": "https://uidai.gov.in",
+      "last_checked": "2026-12-27"
+    }
+  ],
+  "fix_steps": {
+    "name": {
+      "official_source_url": "https://uidai.gov.in",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "update_limit": "TODO_VERIFY",
+      "steps": [
+        "Visit the official UIDAI portal (uidai.gov.in) to check the current online update option and eligible supporting documents.",
+        "If online update is not available for your case, locate an Aadhaar Seva Kendra via uidai.gov.in.",
+        "Carry an original supporting document showing the exact name you want on Aadhaar.",
+        "Keep the Update Request Number (URN) from the acknowledgement slip to track status."
+      ]
+    },
+    "dob": {
+      "official_source_url": "https://uidai.gov.in",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "update_limit": "TODO_VERIFY",
+      "steps": [
+        "Check the current UIDAI date-of-birth update rules and accepted proof list on uidai.gov.in.",
+        "Submit a correction request through the official channel listed on uidai.gov.in with valid proof of date of birth.",
+        "Save the Update Request Number (URN) to track the request."
+      ]
+    },
+    "gender": {
+      "official_source_url": "https://uidai.gov.in",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "update_limit": "TODO_VERIFY",
+      "steps": [
+        "Check the current UIDAI gender update instructions and required documents on uidai.gov.in.",
+        "Follow the official update channel specified by UIDAI and retain your acknowledgement slip."
+      ]
+    },
+    "address": {
+      "official_source_url": "https://uidai.gov.in",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "update_limit": "TODO_VERIFY",
+      "steps": [
+        "Check the official UIDAI portal (uidai.gov.in) for the current list of accepted address proofs.",
+        "Submit your address update through the official online portal linked from uidai.gov.in or at an Aadhaar Seva Kendra.",
+        "Keep the Update Request Number (URN) to track status."
+      ]
+    },
+    "father_name": {
+      "official_source_url": "https://uidai.gov.in",
+      "department": "Unique Identification Authority of India (UIDAI)",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "update_limit": "TODO_VERIFY",
+      "steps": [
+        "Check the current UIDAI portal (uidai.gov.in) for guidance on updating relationship/Care-Of (C/O) details as part of the address.",
+        "Submit the update using an accepted supporting document and keep the URN."
+      ]
+    }
+  }
+}

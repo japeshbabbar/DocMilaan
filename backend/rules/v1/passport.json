@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "v1",
+  "document_type": "passport",
+  "display_name": "Passport",
+  "department": "Passport Seva, Ministry of External Affairs, Government of India",
+  "official_source_url": "https://www.passportindia.gov.in",
+  "last_checked": "2026-12-27",
+  "notes": "Fees, appointment rules, and processing timelines are marked TODO_VERIFY until confirmed directly against passportindia.gov.in.",
+  "format_rules": [
+    {
+      "id": "passport.number_format",
+      "field": "document_number",
+      "description": "Masked passport number (last 2 characters shown as XXXXXX01).",
+      "pattern": "^XXXXXX[0-9A-Z]{2}$",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "official_source_url": "https://www.passportindia.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "passport.name_present",
+      "field": "name",
+      "description": "Name (Given Name + Surname) should be present for cross-document comparison.",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "official_source_url": "https://www.passportindia.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "passport.dob_present",
+      "field": "dob",
+      "description": "Date of birth should be present for cross-document comparison.",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "official_source_url": "https://www.passportindia.gov.in",
+      "last_checked": "2026-12-27"
+    }
+  ],
+  "fix_steps": {
+    "name": {
+      "official_source_url": "https://www.passportindia.gov.in",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Visit the official Passport Seva portal (passportindia.gov.in) to review current rules for re-issue due to change in personal particulars.",
+        "Submit the application through passportindia.gov.in and book an appointment if required.",
+        "Bring original supporting documents listed by Passport Seva to your appointment."
+      ]
+    },
+    "dob": {
+      "official_source_url": "https://www.passportindia.gov.in",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Review the current Passport Seva guidelines for date-of-birth corrections on passportindia.gov.in.",
+        "Follow the re-issue process on the official portal with accepted proof documents."
+      ]
+    },
+    "gender": {
+      "official_source_url": "https://www.passportindia.gov.in",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Check passportindia.gov.in for current requirements on updating gender in personal particulars.",
+        "Apply for re-issue through the official portal with the required supporting documents."
+      ]
+    },
+    "address": {
+      "official_source_url": "https://www.passportindia.gov.in",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Check passportindia.gov.in for current accepted address proofs and re-issue steps.",
+        "Submit the application on passportindia.gov.in and retain your Application Reference Number (ARN)."
+      ]
+    },
+    "father_name": {
+      "official_source_url": "https://www.passportindia.gov.in",
+      "department": "Passport Seva, Ministry of External Affairs, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Check passportindia.gov.in for current guidance on correcting parent name details.",
+        "Follow the re-issue process on the official portal with supporting documents."
+      ]
+    }
+  }
+}

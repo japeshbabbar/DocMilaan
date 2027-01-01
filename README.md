@@ -1,138 +1,189 @@
-# 🏛️ RECTIF-AI — AI Document Verification Engine
+<div align="center">
 
-**An intelligent, automated document verification engine built to combat fraud, validate Delhi Government stamp duty compliance, and accelerate Property Registration across India.**
+# DocMilaan
 
-Hey there! Welcome to **RECTIF-AI**, our hackathon project built with ❤️ 
+**An independent, privacy-first identity document mismatch checker for India.**
 
-If you've ever bought or registered a property in India (or know someone who has), you know the headache. You're handing over stacks of Aadhaar cards, PAN cards, Khata certificates, and Sale Deeds. A sub-registrar then has to spend hours squinting at these papers, making sure the names match, the dates make sense, and the Stamp Duties are properly calculated according to complex local guidelines. It's slow, it's exhausting, and it leaves a massive loophole for fraudulent documents to slip through.
+Upload your documents, review the locally extracted fields, compare them against your **Aadhaar** reference or check printed validity dates, and get fix steps pointing only to official portals.
 
-**So, we automated it.**
+![Python](https://img.shields.io/badge/Python-3.11%2B-0b1528?style=flat-square&logo=python&logoColor=2dd4bf)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-0b1528?style=flat-square&logo=fastapi&logoColor=2dd4bf)
+![React](https://img.shields.io/badge/React%20%2B%20TypeScript-Frontend-0b1528?style=flat-square&logo=react&logoColor=2dd4bf)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-0b1528?style=flat-square&logo=tailwindcss&logoColor=2dd4bf)
+![Tests](https://img.shields.io/badge/Tests-28%20passing-0d9488?style=flat-square)
 
-RECTIF-AI is a smart verification pipeline. You toss a batch of documents at it, and within seconds, it reads the text, cross-references the identities, checks the math against Delhi's official Circle Rates, and hands you back a clean, dynamic health score. 
-
----
-
-## 🎯 Features
-
-*   **⚡ Zero-Touch Verification Pipeline**: Upload a batch of documents and let the AI orchestrate the entire flow: `OCR` → `Classification` → `Extraction` → `Validation` → `Reporting`.
-*   **⚖️ Delhi Govt Compliance Engine**: Validates uploaded property documents against official Delhi revenue guidelines:
-    *   Verifies minimum Stamp Duty percentages.
-    *   Checks Circle Rate category mappings (A-H) for Sale Deeds.
-    *   Ensures PAN and Aadhaar linkages are present for transactions.
-*   **🩺 KYC Health Scorer**: Dynamically analyzes the quality, completeness, and clarity of the submitted document payload without arbitrarily penalizing users for missing optional files.
-*   **🤖 Context-Aware AI Chatbot**: Includes a Gemini-powered virtual assistant with deep domain knowledge of the Delhi DORIS portal, SRAMS queries, and sub-registrar procedures.
-*   **🛡️ Multi-Document Fraud Engine**: It doesn't just read documents; it cross-checks them:
-    *   Finds Name mismatches using Fuzzy Logic.
-    *   Verifies Date of Birth consistency across all supplied IDs.
-    *   Guarantees the identity matches explicitly with the Buyer/Seller listed on the Sale Deed.
-*   **📸 Synthetic Data Generator & Custom OCR Training**: Includes an in-house synthetic document generator to create high-fidelity, privacy-safe Indian documents (Aadhaar, PAN, Sale Deeds) to train the classification engine without touching real PII.
-*   **📥 Downloadable PDF Report**: Generate a branded, professional PDF verification report with document details, validation flags, verdict, and audit trail.
-*   **✨ Beautiful UI**: A stunning, animated, dark-mode glassmorphic dashboard that maps the API results directly into an interactive checklist and compliance panel.
+</div>
 
 ---
 
-## 📄 Supported Documents (8 Types)
+> **Important Disclaimer:** **DocMilaan is an independent tool and is not a government service.** It is not affiliated with UIDAI, the Income Tax Department, the Ministry of External Affairs, or Parivahan. DocMilaan checks consistency, printed validity dates, and published format rules only — **it cannot confirm whether a physical document is authentic or government approved.**
 
-| Document | Fields Extracted |
+## What DocMilaan Can & Cannot Do
+
+| What we check | What we cannot do |
 | :--- | :--- |
-| **Aadhaar Card** | Name, Aadhaar Number, DOB, Gender, Address |
-| **PAN Card** | Name, PAN Number, DOB, Father's Name |
-| **Sale Deed** | Buyer Name, Seller Name, Property Address, Sale Amount, Date |
-| **Encumbrance Certificate** | Owner Name, Property Description, Period, Status |
-| **Property Tax Receipt** | Owner Name, Property ID, Amount, Period, Payment Date |
-| **Passport** | Name, Passport Number, DOB, Nationality, Address |
-| **Voter ID** | Name, Voter ID Number, DOB, Address, Father's Name |
-| **Khata Certificate** | Owner Name, Property Number, Address, Area |
+| Cross-check **name, date of birth, gender, father's name, and address** against your **Aadhaar** reference. | Cannot prove whether a document is physically real, genuine, or unedited. |
+| Check **printed expiry / validity dates** (Passport, Driving Licence) and published format rules. | Cannot query UIDAI, Income Tax, Passport Seva, or Parivahan databases. |
+| Provide **official fix steps** linked strictly to approved `.gov.in` portals and official PAN providers. | Does not support debit/credit cards, bank statements, or PUC certificates. Do not upload sensitive financial cards. |
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## Two Modes
 
-| Component | Technology | Description |
+1. **Compare Documents (Mandatory Reference: Aadhaar)**
+   - Upload or add your **Aadhaar** card plus 1–5 other supported documents (**PAN**, **Passport**, **Driving Licence**).
+   - Every other document is compared directly against Aadhaar.
+   - Returns **`Match`**, **`Likely mismatch`**, or **`Check manually`** with a plain-language reason and official fix steps.
+
+2. **Check Document Validity**
+   - Upload or add a single **Aadhaar**, **PAN**, **Passport**, or **Driving Licence**.
+   - Checks format rules and printed expiry/validity dates (`within_validity`, `expiring_soon` within 90 days, `expired`, or `no_printed_expiry` for Aadhaar/PAN).
+   - Attaches official renewal guidance when expired or expiring soon.
+
+### Supported Documents
+
+- **Supported now:** Aadhaar, PAN, Passport, Driving Licence
+- **Not supported yet:** Voter ID, PUC certificates, debit/credit cards, and other document types (explicitly labeled `"not supported yet"`).
+
+---
+
+## Matching Rules (Name, DOB, Gender, Address)
+
+DocMilaan uses a **3-tier verdict** — `Match`, `Likely mismatch`, and `Check manually` — with a plain-language reason for every result:
+
+- **Titles:** Strips leading honorifics (`Mr`, `Mrs`, `Ms`, `Miss`, `Dr`, `Shri`, `Smt`, `Sri`) **only at the start** of a name.
+- **`"Kumari"` is never stripped:** If `"Kumari"` appears on one document only, DocMilaan flags **`Check manually`** (or **`Likely mismatch`** if the surname differs).
+- **Different surname is never a `Match`:** Clearly different surnames return **`Likely mismatch`**; 1-character spelling differences return **`Check manually`**.
+- **Initials, word order, and middle names:** Reordered identical tokens return **`Match`**; initials or omitted middle names with a matching surname return **`Check manually`** so you can confirm.
+- **DOB:** Normalizes `DD/MM/YYYY`, `DD-MM-YYYY`, and `YYYY-MM-DD`; year-only Aadhaar dates against full dates return **`Check manually`**.
+- **Address:** Normalizes common abbreviations (`Rd`/`Road`, `St`/`Street`, etc.) and flags differing PIN codes as **`Likely mismatch`**.
+
+---
+
+## Privacy & Security Design
+
+- **In-memory processing only:** Uploaded bytes are validated and read directly in memory, processed by local OCR, and discarded immediately. No files are written to disk.
+- **Zero third-party AI APIs:** No document image or extracted text ever leaves the server.
+- **No database & no public session list:** `GET /api/sessions` intentionally returns `404`.
+- **ID masking everywhere:**
+  - Aadhaar → `XXXX XXXX 1234`
+  - PAN → `XXXXXXXX4F`
+  - Passport → `XXXXXX01`
+  - Driving Licence → `XXXXXXXXXXX1234`
+- **Strict upload hardening:** Streaming size cap (`10 MB` default), magic-byte validation (`PNG`, `JPEG`, `PDF`), extension-vs-content match check, and filename sanitization.
+- **API protections:** Per-IP sliding-window rate limiting, strict CORS (no wildcard with credentials), security headers (`nosniff`, `DENY`, `no-referrer`, `no-store`, CSP), React auto-escaping, and allowed-domain link checks on both backend and frontend.
+- **PII-free logging:** Logs only event types, MIME types, and byte counts — never filenames or extracted values.
+
+---
+
+## Rules & Honesty Policy
+
+All rules live in versioned JSON files under `backend/rules/v1/`:
+- `aadhaar.json` — `https://uidai.gov.in`
+- `pan.json` — `https://www.incometax.gov.in` (links to official PAN providers only)
+- `passport.json` — `https://www.passportindia.gov.in`
+- `driving_licence.json` — `https://parivahan.gov.in`
+
+Every rule entry includes `rules_version`, `department`, `official_source_url`, and `last_checked`.
+- **Allowed domains only:** `uidai.gov.in`, `incometax.gov.in`, `passportindia.gov.in`, `voters.eci.gov.in`, `parivahan.gov.in`, `onlineservices.nsdl.com`, `proteantech.in`, and `pan.utiitsl.com`.
+- **`TODO_VERIFY` policy:** Unverified fees, update limits, and processing timelines are marked `TODO_VERIFY` in the rule files and **stripped automatically** by `rules_engine.py` before reaching the API or UI.
+- Results are always phrased as **"checked against published guidelines on `<date>`"**.
+
+---
+
+## Local OCR Accuracy (Honest Benchmark)
+
+Measured locally with **EasyOCR** on synthetic, watermarked **`SPECIMEN`** fixtures via `python backend/tests/accuracy_report.py` (Phase 2 baseline):
+
+| Metric | Accuracy | Notes |
 | :--- | :--- | :--- |
-| **Backend API** | `Python`, `FastAPI` | High-performance async REST API. |
-| **Frontend UI** | `HTML5`, `Vanilla JS`, `CSS3` | Zero-dependency, responsive, glassmorphic dashboard. |
-| **OCR Engine** | `EasyOCR`, `PyTesseract`, `pdf2image` | Deep-learning based text extraction. |
-| **Classifier** | `Custom Keywords` | Trained locally using synthetically generated data batches. |
-| **Validation Engine** | `Fuzzy String Matching` | Levenshtein-distance logic for identity verification. |
-| **AI Assistant** | `Google Gemini API` | Intelligent query routing and user assistance. |
-| **Database** | `SQLite` | Lightweight, zero-config local storage for sessions. |
+| Document type classification | **6/6 (100%)** | Included unsupported Voter ID detection |
+| `dob` | **5/5 (100%)** | — |
+| `father_name` | **2/2 (100%)** | — |
+| `gender` | **3/3 (100%)** | — |
+| `address` | **2/3 (67%)** | One `;` vs `,` OCR punctuation difference |
+| `name` | **2/5 (40%)** | Heavy `SPECIMEN` watermark overlapped the name line |
+| `document_number` | **2/5 (40%)** | `0` vs `O` confusion on synthetic IDs |
+
+> Because local OCR is imperfect, the UI always includes a **Review & Confirm** step before comparing or checking validity.
 
 ---
 
-## 🚀 Quick Start Guide
+## Architecture
 
-### 1. Requirements
-*   Python 3.10+
-*   Set your `GEMINI_API_KEY` in your environment variables.
-
-### 2. Installation
-Clone the repository and install the backend dependencies:
-```bash
-# Create a virtual environment (recommended)
-python -m venv venv
-venv\Scripts\activate   # On Windows
-source venv/bin/activate # On Mac/Linux
-
-# Install all packages
-pip install -r backend/requirements.txt
+```text
+docmilaan/
+├── backend/
+│   ├── app/
+│   │   ├── main.py           # FastAPI app, security middleware, API routes
+│   │   ├── config.py         # Limits, CORS, allowed official domains
+│   │   ├── security.py       # In-memory validation, magic bytes, masking, rate limiter
+│   │   ├── ocr_engine.py     # Local EasyOCR (optional Tesseract & pypdfium2)
+│   │   ├── classifier.py     # Supported & not_supported_yet detection
+│   │   ├── extractor.py      # Field extraction + masked ID numbers
+│   │   ├── matcher.py        # 3-tier comparison + Aadhaar reference matching
+│   │   ├── rules_engine.py   # Versioned rule checks, expiry checks, TODO_VERIFY filter
+│   │   └── schemas.py        # Pydantic request/response models
+│   ├── rules/v1/             # aadhaar.json, pan.json, passport.json, driving_licence.json
+│   └── tests/                # security, matcher, extraction, rules, SPECIMEN generator
+├── frontend/
+│   └── src/
+│       ├── components/       # StatusBadge, ScanOverlay, DocumentEditorCard, ResultsView, CheckResultsView
+│       ├── i18n/             # en.ts (English), hi.ts (Hindi)
+│       ├── lib/              # api.ts (safe URL validation), types.ts
+│       └── App.tsx           # Two-mode flow, disclaimer, dark/light deep-navy + teal theme
+└── sample/                   # Git-ignored local folder (SPECIMEN/redacted images only)
 ```
 
-### 3. Generate Training Data & Train the Classifier
-Before testing, generate the synthetic training data and prime the OCR classifier so it knows what real Indian documents look like:
+---
+
+## API Overview
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Liveness check and supported document list |
+| `GET` | `/api/rules` | Versioned rule metadata (`TODO_VERIFY` fields stripped) |
+| `POST` | `/api/extract` | In-memory upload → local OCR → classify → masked fields (bytes discarded) |
+| `POST` | `/api/compare` | Compare confirmed docs against **mandatory Aadhaar reference** + fix steps |
+| `POST` | `/api/check` | Single-document format rules & printed expiry/validity check |
+| `POST` | `/api/validate-upload` | Validate upload format and size strictly in memory |
+
+---
+
+## Running Locally
+
+### 1. Backend (FastAPI)
+
 ```bash
 cd backend
-
-# Generate 25 synthetic images for each document type (Aadhaar, PAN, etc.)
-python generate_training_data.py 25
-
-# Train the OCR classifier on the generated data
-python train_on_kaggle_data.py --train
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 4. Run the System
-Because we mounted the frontend directly into the FastAPI server, you only need to run a single command to bring the entire system online:
+### 2. Frontend (React + Vite)
+
 ```bash
-python app.py
+cd frontend
+npm install
+npm run dev
 ```
 
-*The system will launch at `http://localhost:8000/`. The backend API and the Frontend Dashboard are served simultaneously!*
+Open **http://127.0.0.1:5173/** in your browser. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
 
-### 5. Testing the Engine
-You can use the high-quality synthetic images created in `backend/data/training/` to test the system or provide your real files.
-1. Open `http://localhost:8000/`.
-2. Drag images from the `backend/data/test`, or the `training` folders into the drop-zone.
-3. Click **Upload & Verify** and watch the compliance engine and OCR cross-check the documents live!
+### 3. Tests & Synthetic Fixtures
 
----
+```bash
+# Run unit & API tests (28 tests)
+python -m pytest backend/tests/ -v
 
-## 🧠 How the Pipeline Works
+# Generate watermarked SPECIMEN PNG samples
+python backend/tests/generate_specimens.py
 
-The master pipeline (`verify_pipeline.py`) processes batches in 6 sequential stages:
+# Run per-field local OCR accuracy report
+python backend/tests/accuracy_report.py
 
-1.  **OCR (`ocr_engine.py`)**: Applies robust preprocessing before executing the OCR model to pull raw text.
-2.  **Classifier (`classifier.py`)**: Relies on `learned_patterns.json` generated by our training script to detect documents with extreme accuracy matching.
-3.  **Extractor (`extractor.py`)**: Knowing the document type, it deploys targeted regex heuristics to extract structured fields (`buyer_name`, `dob`, `aadhaar_number`).
-4.  **Validator (`validator.py`)**: Establishes an Identity Baseline and cross-checks every other document against it for logic faults or fraud.
-5.  **Compliance Checker (`compliance_checker.py`)**: Verifies the documents strictly against the `delhi_govt_guidelines.json` database.
-6.  **Reporter (`reporter.py`)**: Calculates the mathematical `verification_score`, generates visual health statuses, and outputs a downloadable PDF audit trail.
+# Typecheck & build frontend
+npm --prefix frontend run build
+```
 
----
-
-## 📡 API Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/session/create` | Create a new verification session |
-| `POST` | `/api/upload-multiple/{session_id}` | Upload multiple documents |
-| `POST` | `/api/verify/{session_id}` | Run the full verification pipeline |
-| `GET` | `/api/delhi-guidelines` | Fetch the official Delhi compliance rules |
-| `GET` | `/api/sessions` | List all past verification sessions |
-| `GET` | `/api/session/{session_id}/report` | Retrieve stored JSON report |
-| `GET` | `/api/report/{session_id}/pdf` | Download PDF verification report |
-| `POST` | `/chat` | Chat with the Gemini AI Assistant |
-
----
-
-### Built with ❤️ for the Devcation Hack 'N' Solve 2026
-*Built by the RECTIF-AI Team. Sleep is temporary, but good code is forever.*
+> **Note:** Never commit real, unredacted government ID images to Git. The local `sample/` folder is git-ignored; use synthetic `SPECIMEN` images only.

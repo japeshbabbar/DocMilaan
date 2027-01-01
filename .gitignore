@@ -1,27 +1,40 @@
-# VIHAN 2.0 — Git Ignore
+# DocMilaan — Git Ignore
 
 # Python
 __pycache__/
 *.py[cod]
 *.pyo
 *.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# Build / Reports
 dist/
 build/
-venv/
-.env
 
-# Uploads (user documents — sensitive)
+# Sensitive / accidental uploads & local DBs
+sample/
+uploads/
 backend/uploads/
+database/
+*.db
+*.sqlite
+*.sqlite3
 
-# Database
-database/*.db
-
-# OS
+# OS & IDE
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# IDE
 .vscode/
 .idea/
 *.swp

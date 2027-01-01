@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "v1",
+  "document_type": "driving_licence",
+  "display_name": "Driving Licence",
+  "department": "Ministry of Road Transport and Highways (Parivahan)",
+  "official_source_url": "https://parivahan.gov.in",
+  "last_checked": "2026-12-30",
+  "notes": "Fees, renewal grace periods, and processing timelines vary by state RTO and are marked TODO_VERIFY.",
+  "format_rules": [
+    {
+      "id": "dl.number_present",
+      "field": "document_number",
+      "description": "Masked driving licence number should be present for format checking.",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "official_source_url": "https://parivahan.gov.in",
+      "last_checked": "2026-12-30"
+    },
+    {
+      "id": "dl.name_present",
+      "field": "name",
+      "description": "Name should be present for comparison against Aadhaar.",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "official_source_url": "https://parivahan.gov.in",
+      "last_checked": "2026-12-30"
+    },
+    {
+      "id": "dl.expiry_present",
+      "field": "expiry_date",
+      "description": "Validity / expiry date should be checked to confirm the licence has not expired.",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "official_source_url": "https://parivahan.gov.in",
+      "last_checked": "2026-12-30"
+    }
+  ],
+  "fix_steps": {
+    "name": {
+      "official_source_url": "https://parivahan.gov.in",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "last_checked": "2026-12-30",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Visit the official Parivahan portal (parivahan.gov.in) and select your state's Sarathi Driving Licence services.",
+        "Choose correction/change of name in Driving Licence and follow the listed supporting document instructions.",
+        "Retain the application number for tracking."
+      ]
+    },
+    "dob": {
+      "official_source_url": "https://parivahan.gov.in",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "last_checked": "2026-12-30",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Visit parivahan.gov.in and check your state RTO's procedure for date-of-birth correction.",
+        "Submit the required supporting document and retain your application number."
+      ]
+    },
+    "address": {
+      "official_source_url": "https://parivahan.gov.in",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "last_checked": "2026-12-30",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Visit parivahan.gov.in and choose 'Change of Address in DL' for your state.",
+        "Upload the accepted address proof and keep the application number."
+      ]
+    },
+    "expiry_date": {
+      "official_source_url": "https://parivahan.gov.in",
+      "department": "Ministry of Road Transport and Highways (Parivahan)",
+      "last_checked": "2026-12-30",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Visit the official Parivahan portal (parivahan.gov.in) and select Driving Licence renewal for your state.",
+        "Review the current documents required (including medical form rules if applicable to your age/vehicle class).",
+        "Submit the renewal request and keep your application reference number."
+      ]
+    }
+  }
+}

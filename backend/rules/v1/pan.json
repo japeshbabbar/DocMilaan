@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "v1",
+  "document_type": "pan",
+  "display_name": "PAN",
+  "department": "Income Tax Department, Government of India",
+  "official_source_url": "https://www.incometax.gov.in",
+  "last_checked": "2026-12-27",
+  "notes": "Fees, processing timelines, and exact deep links for PAN correction forms are marked TODO_VERIFY until confirmed directly against incometax.gov.in and its linked service providers.",
+  "format_rules": [
+    {
+      "id": "pan.number_format",
+      "field": "document_number",
+      "description": "Masked 10-character PAN (last 2 characters shown as XXXXXXXX4F).",
+      "pattern": "^XXXXXXXX[0-9A-Z]{2}$",
+      "department": "Income Tax Department, Government of India",
+      "official_source_url": "https://www.incometax.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "pan.name_present",
+      "field": "name",
+      "description": "Name should be present for cross-document comparison.",
+      "department": "Income Tax Department, Government of India",
+      "official_source_url": "https://www.incometax.gov.in",
+      "last_checked": "2026-12-27"
+    },
+    {
+      "id": "pan.dob_present",
+      "field": "dob",
+      "description": "Date of birth should be present for cross-document comparison.",
+      "department": "Income Tax Department, Government of India",
+      "official_source_url": "https://www.incometax.gov.in",
+      "last_checked": "2026-12-27"
+    }
+  ],
+  "fix_steps": {
+    "name": {
+      "official_source_url": "https://www.incometax.gov.in",
+      "provider_note": "Use only the official PAN service providers linked directly from incometax.gov.in (Protean/NSDL or UTIITSL).",
+      "department": "Income Tax Department, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Open incometax.gov.in and navigate to the official PAN correction/update service provider links.",
+        "Select the 'Changes or Correction in existing PAN Data' option on the official provider portal.",
+        "Submit the name correction with accepted supporting proof listed on the official portal.",
+        "Save the acknowledgement number to track your request."
+      ]
+    },
+    "dob": {
+      "official_source_url": "https://www.incometax.gov.in",
+      "provider_note": "Use only the official PAN service providers linked directly from incometax.gov.in (Protean/NSDL or UTIITSL).",
+      "department": "Income Tax Department, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Open incometax.gov.in and follow the official link to a PAN service provider.",
+        "Choose correction in existing PAN data and select Date of Birth.",
+        "Attach valid proof of date of birth as listed on the official portal and keep the acknowledgement number."
+      ]
+    },
+    "father_name": {
+      "official_source_url": "https://www.incometax.gov.in",
+      "provider_note": "Use only the official PAN service providers linked directly from incometax.gov.in (Protean/NSDL or UTIITSL).",
+      "department": "Income Tax Department, Government of India",
+      "last_checked": "2026-12-27",
+      "fee": "TODO_VERIFY",
+      "processing_time": "TODO_VERIFY",
+      "steps": [
+        "Open incometax.gov.in and follow the official link to a PAN service provider.",
+        "Choose correction in existing PAN data and update Father's Name with accepted supporting proof.",
+        "Save the acknowledgement number to track your request."
+      ]
+    }
+  }
+}

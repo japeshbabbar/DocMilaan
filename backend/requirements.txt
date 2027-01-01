@@ -1,28 +1,20 @@
+# DocMilaan — Backend Dependencies (local processing only; no third-party AI APIs)
+
 # Web Framework
-fastapi==0.115.0
-uvicorn[standard]==0.30.0
-python-multipart==0.0.9
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+python-multipart>=0.0.9,<1.0.0
+pydantic>=2.9.0,<3.0.0
 
-# OCR
-pytesseract==0.3.10
-easyocr==1.7.1
-Pillow==10.4.0
-pdf2image==1.17.0
+# Local OCR & Image Handling (no cloud APIs)
+Pillow>=10.4.0,<12.0.0
+easyocr>=1.7.1,<2.0.0
+pytesseract>=0.3.10,<1.0.0
+pypdfium2>=4.30.0,<5.0.0
 
-# ML & NLP
-rapidfuzz==3.9.7
-numpy==1.26.4
+# String Matching
+rapidfuzz>=3.9.7,<4.0.0
 
-# Database
-aiosqlite==0.20.0
-
-# Utilities
-python-dotenv==1.0.1
-pydantic==2.9.0
-jinja2==3.1.4
-
-# PDF Report Generation
-fpdf2==2.8.1
-
-# AI Chatbot (Gemini)
-google-generativeai
+# Testing
+pytest>=8.0.0,<9.0.0
+httpx>=0.27.0,<1.0.0
